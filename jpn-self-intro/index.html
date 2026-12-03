@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자기소개 말하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#cfe0e0}
+  body{font-family:'Noto Sans KR',sans-serif;color:#111}
+  button,input{font-family:inherit}
+  /* fixed 1280x720 design, scaled to fit the iframe */
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#cfe0e0}
+  .outer{position:absolute;left:28px;top:30px;width:1224px;height:660px;background:#fff;border-radius:14px}
+  .frame{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#000;border-radius:8px}
+  .title{position:absolute;left:50%;top:13px;transform:translateX(-50%);width:556px;height:72px;border-radius:36px;
+         background:#4a4a4a;color:#fff;font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .inner{position:absolute;left:8px;top:100px;right:8px;bottom:8px;background:#fff;border-radius:8px}
+  .panel{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#cfe0e0;border-radius:6px}
+  .credit{position:absolute;right:26px;bottom:14px;font-size:16px;font-weight:500}
+  .screen{display:none!important}.screen.on{display:block!important}
+  .timer.screen.on{display:flex!important}
+
+  /* ── SETUP ── */
+  .scol{position:absolute;top:16px;width:520px}
+  .scol.l{left:34px}.scol.r{left:590px;width:510px}
+  .slabel{font-size:18px;font-weight:700;color:#3d5555;margin:0 0 8px 4px}
+  .sec{margin-bottom:12px}
+  .scol.r .card{padding:9px 16px;margin-bottom:8px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border-radius:14px;padding:12px;min-height:62px;border:2px solid #a9c6c6}
+  .tag{display:flex;align-items:center;gap:6px;background:#b8d4d4;font-size:18px;font-weight:700;padding:5px 12px;border-radius:50px}
+  .tag button{background:none;border:0;cursor:pointer;color:#555;font-size:18px;line-height:1}
+  .tag button:hover{color:#d2452b}
+  .addrow{display:flex;gap:8px;margin-top:8px}
+  .addrow input{flex:1;border:2px solid #a9c6c6;border-radius:10px;padding:8px 12px;font-size:17px;outline:none;background:#fff}
+  .addrow input:focus,.field input:focus{border-color:#3f7f7f}
+  .addrow button{background:#2f6f6f;color:#fff;border:0;border-radius:10px;padding:8px 18px;font-size:17px;font-weight:700;cursor:pointer}
+  .addrow button:hover{background:#245858}
+  .card{background:#fff;border-radius:14px;border:2px solid #a9c6c6;padding:12px 16px;margin-bottom:10px;font-size:18px;
+        display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .card .grow{flex:1}
+  .field input{border:2px solid #a9c6c6;border-radius:8px;padding:5px 8px;font-size:18px;text-align:center;outline:none}
+  .field input.n{width:70px}
+  .field select{border:2px solid #a9c6c6;border-radius:8px;padding:5px 8px;font-size:18px;font-family:inherit;background:#fff;cursor:pointer;outline:none}
+  .field select:focus{border-color:#3f7f7f}
+  .sm{width:52px;height:58px;font-size:34px;margin:0 4px 0 6px}
+  .box,.ln b{flex-shrink:0}
+  .ln.tight{font-size:29px}
+  .ln.tight .c{font-size:30px}
+  .ln.tight .num{width:54px;height:56px;font-size:34px}
+  .ln.tight #n1{margin-left:10px}
+  .ln.tight .sm{width:46px;height:56px;font-size:32px;margin:0 3px 0 5px}
+  .toggle{position:relative;width:52px;height:28px;flex-shrink:0;display:inline-block}
+  .toggle input{display:none}
+  .toggle i{position:absolute;inset:0;background:#ccc;border-radius:50px;cursor:pointer;transition:.3s}
+  .toggle i::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+  .toggle input:checked+i{background:#2f6f6f}
+  .toggle input:checked+i::before{transform:translateX(24px)}
+  .dim{opacity:.4;pointer-events:none}
+  .hint{font-size:14px;color:#6b7f7f;margin:2px 0 0 4px}
+  .start{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:420px;height:58px;border:0;border-radius:29px;
+         background:#f5c040;color:#222;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .start:hover{transform:translateX(-50%) translateY(-2px)}
+  .err{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);color:#c0392b;font-weight:700;font-size:17px}
+
+  /* ── TOOL ── */
+  .back{position:absolute;left:22px;top:28px;height:42px;padding:0 18px;border-radius:21px;border:0;background:#2b2b2b;color:#ddd;
+        font-size:17px;cursor:pointer}
+  .back:hover{background:#3a3a3a;color:#fff}
+  .timer{position:absolute;right:36px;top:17px;width:178px;height:68px;background:#fff;border-radius:8px;
+         display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .timer .t{font-family:'Righteous',sans-serif;font-size:31px;line-height:1;color:#6b2cf5;letter-spacing:1px}
+  .timer .t.expired{color:#e0362c;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .timer .ctl{display:flex;gap:6px;align-items:center}
+  .timer button{border:0;background:#111;color:#fff;font-size:11px;border-radius:9px;height:18px;cursor:pointer}
+  .timer .pause{width:80px}
+  .timer .reset{width:18px;border-radius:50%;font-size:12px;line-height:18px;padding:0}
+  .photo{position:absolute;left:96px;top:50px;width:210px;height:268px;background:#fff;border:2px solid #111;border-radius:10px;box-shadow:0 6px 0 #111}
+  .photo .pic{position:absolute;left:18px;top:18px;width:170px;height:176px;background:#cfe0e0;border-radius:6px;overflow:hidden}
+  .photo .head{position:absolute;left:52px;top:12px;width:66px;height:66px;border-radius:50%;background:#000}
+  .photo .body{position:absolute;left:0;top:92px;width:170px;height:170px;border-radius:50%;background:#000}
+  .go{position:absolute;left:74px;top:374px;width:276px;height:62px;border-radius:31px;background:#fff;border:0;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:16px;font-size:21px;color:#111;transition:transform .1s}
+  .go:active{transform:scale(.96)}
+  .go:disabled{opacity:.6;cursor:default}
+  .go .ic{width:32px;height:32px;border:2px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .lines{position:absolute;left:440px;top:38px;right:20px}
+  .ln{display:flex;align-items:center;height:92px;font-size:33px;font-weight:500;white-space:nowrap}
+  .ln:nth-child(1){height:74px}
+  .ln b{display:inline-block;width:50px;font-size:30px;font-weight:900}
+  .ln .c{font-size:34px;letter-spacing:-3px;margin-right:8px}
+  .box{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;font-weight:700;color:#111;margin:0 12px 0 4px}
+  .num{width:66px;height:62px;font-size:38px;margin:0 6px 0 0}
+  #n1{margin-left:18px}
+  .wide{min-width:208px;padding:0 14px;height:74px;font-size:36px}
+  .box.spin{color:#8a8a8a}
+  .box.land{animation:land .45s ease}
+  @keyframes land{0%{transform:scale(1.1);background:#fff7c2}60%{transform:scale(.97)}100%{transform:scale(1);background:#fff}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="outer"><div class="frame">
+    <div class="title">자기소개 말하기</div>
+
+    <!-- tool-only header parts -->
+    <button class="back screen" id="backBtn">← 설정으로</button>
+    <div class="timer screen" id="timerBox">
+      <div class="t" id="tm">00:00</div>
+      <div class="ctl"><button class="pause" id="pauseBtn">pause</button><button class="reset" id="resetBtn" title="다시 시작">↺</button></div>
+    </div>
+
+    <div class="inner"><div class="panel">
+
+      <!-- ══ SETUP SCREEN ══ -->
+      <div class="screen on" id="setup">
+        <div class="scol l">
+          <div class="sec">
+            <div class="slabel">🌏 나라 목록</div>
+            <div class="tags" id="countryTags"></div>
+            <div class="addrow"><input type="text" id="countryIn" maxlength="12" placeholder="나라 이름 (예: 프랑스)"><button id="countryAdd">추가</button></div>
+          </div>
+          <div class="sec">
+            <div class="slabel">⚽ 동아리 목록</div>
+            <div class="tags" id="clubTags"></div>
+            <div class="addrow"><input type="text" id="clubIn" maxlength="12" placeholder="동아리 이름 (예: 농구)"><button id="clubAdd">추가</button></div>
+            <div class="hint">화면에는 「○○ 부 입니다」로 나옵니다.</div>
+          </div>
+        </div>
+        <div class="scol r">
+          <div class="sec">
+            <div class="slabel">🔢 출석번호</div>
+            <div class="card field"><span class="grow">번호 범위</span>
+              <input class="n" type="number" id="numMin" min="1" max="99"> 번 ~ <input class="n" type="number" id="numMax" min="1" max="99"> 번</div>
+          </div>
+          <div class="sec">
+            <div class="slabel">🏫 학교 · 학년 · 반</div>
+            <div class="card field">◯◯ <select id="school"><option>중학교</option><option>고등학교</option></select>
+              <select id="grade"></select> 학년 <select id="klass"></select> 반</div>
+            <div class="hint">「랜덤」을 고르면 번호처럼 룰렛으로 정해집니다.</div>
+          </div>
+          <div class="sec">
+            <div class="slabel">⏱️ 타이머</div>
+            <div class="card"><span class="grow">타이머 사용</span><label class="toggle"><input type="checkbox" id="useTimer"><i></i></label></div>
+            <div class="card field" id="timerRow"><span class="grow">제한 시간</span>
+              <input class="n" type="number" id="tMin" min="0" max="59"> 분 <input class="n" type="number" id="tSec" min="0" max="59"> 초</div>
+          </div>
+        </div>
+        <div class="err" id="err"></div>
+        <button class="start" id="startBtn">▶ 수행평가 시작</button>
+      </div>
+
+      <!-- ══ TOOL SCREEN ══ -->
+      <div class="screen" id="tool">
+        <div class="photo"><div class="pic"><div class="head"></div><div class="body"></div></div></div>
+        <button class="go" id="goBtn"><span class="ic">↻</span><span>▷&nbsp; Click here</span></button>
+        <div class="lines">
+          <div class="ln"><b>1.</b>처음 뵙겠습니다.&nbsp;&nbsp;<span class="c">◯◯◯</span>(이름) 입니다.</div>
+          <div class="ln"><b>2.</b><span class="c">◯◯</span><span id="schoolTxt"></span><span class="box num" id="n1"></span><span class="box num" id="n2"></span>번 입니다.</div>
+          <div class="ln"><b>3.</b><span class="box wide" id="country"></span>에서&nbsp; 왔습니다.</div>
+          <div class="ln"><b>4.</b><span class="box wide" id="club"></span>부 입니다.</div>
+          <div class="ln"><b>5.</b>잘 부탁드립니다.</div>
+        </div>
+      </div>
+
+      <div class="credit">Created by Soo Hyun Shin</div>
+    </div></div>
+  </div></div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  // ── fit 1280x720 stage into the frame ──
+  var stage=$('stage');
+  function fit(){
+    var w=window.innerWidth,h=window.innerHeight,s=Math.min(w/1280,h/720);
+    stage.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')';
+  }
+  window.addEventListener('resize',fit);fit();
+
+  // ── settings (remembered in this browser) ──
+  var DEF={country:['중국','미국','한국','영국','일본'],club:['야구','사진','배구','수영','축구'],
+           min:1,max:30,school:'고등학교',grade:2,klass:1,useTimer:false,tMin:1,tSec:0};
+  var cfg=JSON.parse(JSON.stringify(DEF));
+  try{var sv=JSON.parse(localStorage.getItem('selfIntroCfg2')||'null');if(sv)for(var k in DEF)if(sv[k]!==undefined)cfg[k]=sv[k];}catch(e){}
+  function save(){try{localStorage.setItem('selfIntroCfg2',JSON.stringify(cfg));}catch(e){}}
+
+  // tag lists
+  function renderTags(key){
+    var box=$(key+'Tags');box.innerHTML='';
+    cfg[key].forEach(function(v,i){
+      var t=document.createElement('span');t.className='tag';t.textContent=v;
+      var x=document.createElement('button');x.textContent='×';x.title='삭제';
+      x.onclick=function(){cfg[key].splice(i,1);renderTags(key);save()};
+      t.appendChild(x);box.appendChild(t);
+    });
+  }
+  function bindAdd(key){
+    var inp=$(key+'In');
+    function add(){
+      inp.value.split(/[,，、]/).forEach(function(v){v=v.trim();if(v&&cfg[key].indexOf(v)<0)cfg[key].push(v)});
+      inp.value='';renderTags(key);save();inp.focus();
+    }
+    $(key+'Add').onclick=add;
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+  }
+  renderTags('country');renderTags('club');bindAdd('country');bindAdd('club');
+
+  // simple fields
+  function fillSel(id,n){var s=$(id);for(var i=1;i<=n;i++){var o=document.createElement('option');o.value=o.textContent=i;s.appendChild(o)}
+    var r=document.createElement('option');r.value='R';r.textContent='랜덤';s.appendChild(r)}
+  fillSel('grade',3);fillSel('klass',15);
+  if(cfg.school!=='중학교'&&cfg.school!=='고등학교')cfg.school='고등학교';
+  if(cfg.grade!=='R'&&!(cfg.grade>=1&&cfg.grade<=3))cfg.grade=2;
+  if(cfg.klass!=='R'&&!(cfg.klass>=1&&cfg.klass<=15))cfg.klass=1;
+  $('numMin').value=cfg.min;$('numMax').value=cfg.max;$('school').value=cfg.school;
+  $('grade').value=String(cfg.grade);$('klass').value=String(cfg.klass);$('useTimer').checked=cfg.useTimer;
+  $('tMin').value=cfg.tMin;$('tSec').value=cfg.tSec;
+  function syncTimerRow(){$('timerRow').classList.toggle('dim',!$('useTimer').checked)}
+  $('useTimer').onchange=syncTimerRow;syncTimerRow();
+
+  function int(id,d,lo,hi){var v=parseInt($(id).value,10);if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
+
+  // ── screens ──
+  function show(tool){
+    $('setup').classList.toggle('on',!tool);$('tool').classList.toggle('on',tool);
+    $('backBtn').classList.toggle('on',tool);$('timerBox').classList.toggle('on',tool&&cfg.useTimer);
+  }
+  $('startBtn').onclick=function(){
+    if(!cfg.country.length){$('err').textContent='나라를 한 개 이상 넣어 주세요.';return}
+    if(!cfg.club.length){$('err').textContent='동아리를 한 개 이상 넣어 주세요.';return}
+    $('err').textContent='';
+    var a=int('numMin',1,1,99),b=int('numMax',30,1,99);if(a>b){var t=a;a=b;b=t}
+    cfg.min=a;cfg.max=b;cfg.school=$('school').value;
+    var gv=$('grade').value,kv=$('klass').value;
+    cfg.grade=gv==='R'?'R':parseInt(gv,10);cfg.klass=kv==='R'?'R':parseInt(kv,10);
+    cfg.useTimer=$('useTimer').checked;cfg.tMin=int('tMin',1,0,59);cfg.tSec=int('tSec',0,0,59);
+    if(cfg.useTimer&&cfg.tMin*60+cfg.tSec===0)cfg.tSec=30;
+    save();
+    var st=$('schoolTxt');st.innerHTML='';
+    function txt(t){st.appendChild(document.createTextNode(t))}
+    function rbox(){var b=document.createElement('span');b.className='box sm';st.appendChild(b);return b}
+    txt(cfg.school+' ');
+    gBox=null;kBox=null;
+    if(cfg.grade==='R')gBox=rbox();else txt(cfg.grade);
+    txt('학년 ');
+    if(cfg.klass==='R')kBox=rbox();else txt(cfg.klass);
+    txt('반');
+    st.parentNode.classList.toggle('tight',!!(gBox||kBox));
+    [n1,n2,country,club].forEach(function(b){b.textContent='';b.classList.remove('land')});
+    last={};stopTimer();total=cfg.tMin*60+cfg.tSec;left=total;draw();
+    show(true);
+  };
+  $('backBtn').onclick=function(){stopTimer();show(false)};
+
+  // ── roulette ──
+  var n1=$('n1'),n2=$('n2'),country=$('country'),club=$('club'),go=$('goBtn'),last={},gBox=null,kBox=null;
+  function r1(n){return 1+Math.floor(Math.random()*n)}
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function randNum(){return cfg.min+Math.floor(Math.random()*(cfg.max-cfg.min+1))}
+  function pickNew(list,key){if(list.length<2)return last[key]=list[0];var v;do{v=pick(list)}while(v===last[key]);return last[key]=v}
+  function showNum(v){var s=String(v);if(s.length<2)s='0'+s;n1.textContent=s[0];n2.textContent=s[1]}
+  go.onclick=function(){
+    go.disabled=true;
+    var boxes=[n1,n2,country,club];if(gBox)boxes.push(gBox);if(kBox)boxes.push(kBox);
+    boxes.forEach(function(b){b.classList.add('spin');b.classList.remove('land')});
+    var fn;if(cfg.max>cfg.min){do{fn=randNum()}while(fn===last.num)}else fn=cfg.min;last.num=fn;
+    var fc=pickNew(cfg.country,'country'),fk=pickNew(cfg.club,'club'),fg=r1(3),fl=r1(15);
+    var delays=[60,60,60,60,70,70,80,90,100,120,140,170,210,260],i=0;
+    (function step(){
+      if(i<delays.length){showNum(randNum());country.textContent=pick(cfg.country);club.textContent=pick(cfg.club);
+        if(gBox)gBox.textContent=r1(3);if(kBox)kBox.textContent=r1(15);setTimeout(step,delays[i++])}
+      else{
+        showNum(fn);country.textContent=fc;club.textContent=fk;if(gBox)gBox.textContent=fg;if(kBox)kBox.textContent=fl;
+        boxes.forEach(function(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('land')});
+        go.disabled=false;if(cfg.useTimer)startTimer();
+      }
+    })();
+  };
+
+  // ── countdown timer ──
+  var total=60,left=60,iv=null,running=false,tm=$('tm'),pauseBtn=$('pauseBtn');
+  function draw(){var m=Math.floor(left/60),s=left%60;tm.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;tm.classList.toggle('expired',left===0&&total>0&&!running&&started)}
+  var started=false;
+  function tick(){if(left>0){left--;draw()}if(left===0){clearInterval(iv);iv=null;running=false;draw();pauseBtn.textContent='pause'}}
+  function startTimer(){clearInterval(iv);left=total;started=true;running=true;pauseBtn.textContent='pause';draw();iv=setInterval(tick,1000)}
+  function stopTimer(){clearInterval(iv);iv=null;running=false;started=false;pauseBtn.textContent='pause';tm.classList.remove('expired')}
+  pauseBtn.onclick=function(){
+    if(running){clearInterval(iv);iv=null;running=false;pauseBtn.textContent='resume'}
+    else if(left>0&&started){running=true;pauseBtn.textContent='pause';iv=setInterval(tick,1000)}
+  };
+  $('resetBtn').onclick=function(){startTimer()};
+  draw();
+})();
+</script>
+</body>
+</html>
