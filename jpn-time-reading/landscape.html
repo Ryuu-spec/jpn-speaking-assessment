@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시간 말하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Klee+One:wght@400;600&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#deedf5}
+  body{font-family:'Noto Sans KR',sans-serif;color:#2d2d2d}
+  button,input{font-family:inherit}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#deedf5}
+  .frame{position:absolute;left:40px;top:44px;width:1200px;height:640px;background:#000;border-radius:10px}
+  .title{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:560px;height:72px;border-radius:36px;
+         background:#4a4a4a;color:#fff;font-size:44px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .inner{position:absolute;left:8px;top:98px;right:8px;bottom:12px;background:#fff;border-radius:10px;overflow:hidden}
+  .credit{position:absolute;right:48px;bottom:16px;font-size:17px;font-weight:400}
+  .screen{display:none!important}.screen.on{display:block!important}
+  .timer.screen.on{display:flex!important}
+
+  /* ── TOOL ── */
+  .map{position:absolute;left:16px;top:16px;width:1152px;height:250px;border-radius:8px;background:#e8f2fc url(worldmap2.jpg) no-repeat;
+       background-size:1132px 637px;background-position:-130px -118px}
+  .ask{position:absolute;right:60px;top:92px;padding:12px 30px;background:#fff;border:3px solid #2d2d2d;border-radius:40px;
+       font-family:'Klee One',serif;font-weight:600;font-size:34px;letter-spacing:2px}
+  .sent{position:absolute;left:16px;top:282px;width:1152px;height:136px;border-radius:8px;background:#deedf5;
+        display:flex;align-items:center;justify-content:center;gap:14px}
+  .c{height:100px;min-width:100px;padding:0 24px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+     font-size:50px;font-weight:700;line-height:1}
+  .c.blue{background:#b8d4ee}
+  .c.peach{background:#f5c9a8;font-family:'Klee One',serif;font-weight:600;font-size:56px}
+  .c.ampm{font-size:34px;padding:0 18px}
+  .c.empty{color:transparent}
+  .p{font-family:'Klee One',serif;font-weight:600;font-size:46px;letter-spacing:2px}
+  .colon{display:flex;flex-direction:column;gap:12px}
+  .colon i{display:block;width:11px;height:11px;border-radius:50%;background:#2d2d2d}
+  .hide{display:none!important}
+  @keyframes flipIn{0%{transform:rotateX(90deg) scale(.85);opacity:0}100%{transform:rotateX(0) scale(1);opacity:1}}
+  .flip{animation:flipIn .38s cubic-bezier(.34,1.56,.64,1) forwards}
+  .go{position:absolute;left:50%;top:446px;transform:translateX(-50%);width:196px;height:48px;border-radius:24px;border:0;
+      background:#f3d06f;font-size:18px;cursor:pointer;color:#111}
+  .go:active{transform:translateX(-50%) scale(.96)}
+  .back{position:absolute;left:22px;top:27px;height:42px;padding:0 18px;border-radius:21px;border:0;background:#2b2b2b;color:#ddd;font-size:17px;cursor:pointer}
+  .back:hover{background:#3a3a3a;color:#fff}
+  .timer{position:absolute;right:30px;top:15px;width:178px;height:68px;background:#fff;border-radius:8px;
+         flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .timer .t{font-family:'Righteous',sans-serif;font-size:31px;line-height:1;color:#6b2cf5;letter-spacing:1px}
+  .timer .t.expired{color:#e0362c;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .timer .ctl{display:flex;gap:6px;align-items:center}
+  .timer button{border:0;background:#111;color:#fff;font-size:11px;border-radius:9px;height:18px;cursor:pointer}
+  .timer .pause{width:80px}
+  .timer .reset{width:18px;border-radius:50%;font-size:12px;line-height:18px;padding:0}
+
+  /* ── SETUP ── */
+  .spanel{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#deedf5;border-radius:8px}
+  .scol{position:absolute;top:16px}
+  .scol.l{left:28px;width:520px}.scol.r{left:584px;width:540px}
+  .slabel{font-size:18px;font-weight:700;color:#3d5566;margin:0 0 8px 4px}
+  .sec{margin-bottom:14px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border-radius:14px;padding:12px;min-height:62px;border:2px solid #b8d4ee}
+  .tag{display:flex;align-items:center;gap:6px;background:#b8d4ee;font-size:18px;font-weight:700;padding:5px 12px;border-radius:50px}
+  .tag button{background:none;border:0;cursor:pointer;color:#555;font-size:18px;line-height:1}
+  .tag button:hover{color:#d2452b}
+  .addrow{display:flex;gap:8px;margin-top:8px}
+  .addrow input{flex:1;border:2px solid #b8d4ee;border-radius:10px;padding:8px 12px;font-size:17px;outline:none;background:#fff}
+  .addrow input:focus{border-color:#4a8fc5}
+  .addrow button{background:#4a8fc5;color:#fff;border:0;border-radius:10px;padding:8px 18px;font-size:17px;font-weight:700;cursor:pointer}
+  .addrow button:hover{background:#3a6fa0}
+  .card{background:#fff;border-radius:14px;border:2px solid #b8d4ee;padding:8px 16px;margin-bottom:8px;font-size:18px;display:flex;align-items:center;gap:10px;min-height:50px}
+  .card .grow{flex:1}
+  .card small{font-size:14px;color:#7a8a99;margin-left:6px}
+  .card.sub{margin-left:24px}
+  .seg{display:flex;gap:4px;background:#f1f6fb;border-radius:50px;padding:4px;flex:1}
+  .seg input{display:none}
+  .seg label{flex:1;text-align:center;padding:6px 8px;border-radius:50px;cursor:pointer;font-size:16px;color:#777}
+  .seg input:checked+label{background:#4a8fc5;color:#fff;font-weight:700}
+  .field input{border:2px solid #b8d4ee;border-radius:8px;padding:4px 8px;font-size:18px;text-align:center;outline:none;width:70px}
+  .toggle{position:relative;width:52px;height:28px;flex-shrink:0;display:inline-block}
+  .toggle input{display:none}
+  .toggle i{position:absolute;inset:0;background:#ccc;border-radius:50px;cursor:pointer;transition:.3s}
+  .toggle i::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+  .toggle input:checked+i{background:#4a8fc5}
+  .toggle input:checked+i::before{transform:translateX(24px)}
+  .dim{opacity:.4;pointer-events:none}
+  .hint{font-size:14px;color:#6b7f8f;margin:2px 0 0 4px}
+  .start{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:420px;height:58px;border:0;border-radius:29px;
+         background:#f5c040;color:#222;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .err{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);color:#c0392b;font-weight:700;font-size:17px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="frame">
+    <div class="title">시간 말하기</div>
+    <button class="back screen" id="backBtn">← 설정으로</button>
+    <div class="timer screen" id="timerBox">
+      <div class="t" id="tm">00:00</div>
+      <div class="ctl"><button class="pause" id="pauseBtn">pause</button><button class="reset" id="resetBtn" title="다시 시작">↺</button></div>
+    </div>
+
+    <div class="inner">
+      <!-- ══ SETUP ══ -->
+      <div class="screen on" id="setup">
+        <div class="spanel">
+          <div class="scol l">
+            <div class="sec">
+              <div class="slabel">🌏 도시 목록</div>
+              <div class="tags" id="cityTags"></div>
+              <div class="addrow"><input type="text" id="cityIn" maxlength="10" placeholder="도시 이름 (예: 한국)"><button id="cityAdd">추가</button></div>
+              <div class="hint">쉼표로 여러 개를 한꺼번에 넣을 수 있습니다.</div>
+            </div>
+            <div class="sec">
+              <div class="slabel">⏱️ 타이머</div>
+              <div class="card"><span class="grow">타이머 사용 <small>Click here를 누를 때마다 다시 시작</small></span><label class="toggle"><input type="checkbox" id="useTimer"><i></i></label></div>
+              <div class="card field" id="timerRow"><span class="grow">제한 시간</span>
+                <input type="number" id="tMin" min="0" max="59"> 분 <input type="number" id="tSec" min="0" max="59"> 초</div>
+            </div>
+          </div>
+          <div class="scol r">
+            <div class="slabel">⚙️ 출제 설정</div>
+            <div class="card"><span>시간 형식</span>
+              <div class="seg">
+                <input type="radio" name="mode" id="m-ampm" value="ampm"><label for="m-ampm">오전/오후</label>
+                <input type="radio" name="mode" id="m-none" value="none"><label for="m-none">없음</label>
+                <input type="radio" name="mode" id="m-24h" value="24h"><label for="m-24h">24시간제</label>
+              </div></div>
+            <div class="card"><span class="grow">불규칙 읽기 (시) <small>4시·7시·9시가 자주 나옴</small></span><label class="toggle"><input type="checkbox" id="irrH"><i></i></label></div>
+            <div class="card"><span class="grow">분 포함</span><label class="toggle"><input type="checkbox" id="incMin"><i></i></label></div>
+            <div class="card sub" id="unitRow"><span>분 단위</span>
+              <div class="seg">
+                <input type="radio" name="unit" id="u-10" value="10"><label for="u-10">10분</label>
+                <input type="radio" name="unit" id="u-5" value="5"><label for="u-5">5분</label>
+                <input type="radio" name="unit" id="u-1" value="1"><label for="u-1">1분</label>
+              </div></div>
+            <div class="card sub" id="irrMRow"><span class="grow">불규칙 읽기 (분) <small>1·3·4·6·8·10분이 자주 나옴</small></span><label class="toggle"><input type="checkbox" id="irrM"><i></i></label></div>
+            <div class="hint" style="margin-left:28px">불규칙 읽기 (분)은 1분 단위일 때만 쓸 수 있습니다.</div>
+          </div>
+          <div class="err" id="err"></div>
+          <button class="start" id="startBtn">▶ 수행평가 시작</button>
+        </div>
+      </div>
+
+      <!-- ══ TOOL ══ -->
+      <div class="screen" id="tool">
+        <div class="map"><div class="ask">いま　なんじですか。</div></div>
+        <div class="sent">
+          <div class="c blue empty" id="cCity">한국</div>
+          <div class="p">は　いま</div>
+          <div class="c blue ampm empty" id="cAmpm">오전</div>
+          <div class="c peach empty" id="cH">00</div>
+          <div class="colon" id="cColon"><i></i><i></i></div>
+          <div class="c peach empty" id="cM">00</div>
+          <div class="p">です。</div>
+        </div>
+        <button class="go" id="goBtn">▷ Click here</button>
+      </div>
+
+      <div class="credit">Made by Soo Hyun Shin</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var stage=$('stage');
+  function fit(){var w=innerWidth,h=innerHeight,s=Math.min(w/1280,h/720);
+    stage.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+
+  var DEF={cities:['한국','일본','중국','미국','영국','프랑스'],mode:'ampm',irrH:false,incMin:true,unit:'1',irrM:false,useTimer:false,tMin:1,tSec:30};
+  var cfg=JSON.parse(JSON.stringify(DEF));
+  try{var sv=JSON.parse(localStorage.getItem('timeCfg')||'null');if(sv)for(var k in DEF)if(sv[k]!==undefined)cfg[k]=sv[k]}catch(e){}
+  function save(){try{localStorage.setItem('timeCfg',JSON.stringify(cfg))}catch(e){}}
+
+  function renderTags(){var box=$('cityTags');box.innerHTML='';
+    cfg.cities.forEach(function(v,i){var t=document.createElement('span');t.className='tag';t.textContent=v;
+      var x=document.createElement('button');x.textContent='×';x.title='삭제';x.onclick=function(){cfg.cities.splice(i,1);renderTags();save()};
+      t.appendChild(x);box.appendChild(t)})}
+  function add(){var inp=$('cityIn');inp.value.split(/[,，、]/).forEach(function(v){v=v.trim();if(v&&cfg.cities.indexOf(v)<0)cfg.cities.push(v)});
+    inp.value='';renderTags();save();inp.focus()}
+  $('cityAdd').onclick=add;$('cityIn').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
+  renderTags();
+
+  $('m-'+cfg.mode).checked=true;$('u-'+cfg.unit).checked=true;
+  $('irrH').checked=cfg.irrH;$('incMin').checked=cfg.incMin;$('irrM').checked=cfg.irrM;
+  $('useTimer').checked=cfg.useTimer;$('tMin').value=cfg.tMin;$('tSec').value=cfg.tSec;
+  function radio(n){return document.querySelector('input[name="'+n+'"]:checked').value}
+  function sync(){var inc=$('incMin').checked;
+    $('unitRow').classList.toggle('dim',!inc);
+    $('irrMRow').classList.toggle('dim',!(inc&&radio('unit')==='1'));
+    $('timerRow').classList.toggle('dim',!$('useTimer').checked)}
+  document.querySelectorAll('#setup input').forEach(function(el){el.addEventListener('change',sync)});sync();
+  function int(id,d,lo,hi){var v=parseInt($(id).value,10);if(isNaN(v))v=d;return Math.max(lo,Math.min(hi,v))}
+
+  function show(tool){$('setup').classList.toggle('on',!tool);$('tool').classList.toggle('on',tool);
+    $('backBtn').classList.toggle('on',tool);$('timerBox').classList.toggle('on',tool&&cfg.useTimer)}
+  $('startBtn').onclick=function(){
+    if(!cfg.cities.length){$('err').textContent='도시를 한 개 이상 넣어 주세요.';return}
+    $('err').textContent='';
+    cfg.mode=radio('mode');cfg.unit=radio('unit');cfg.irrH=$('irrH').checked;cfg.incMin=$('incMin').checked;cfg.irrM=$('irrM').checked;
+    cfg.useTimer=$('useTimer').checked;cfg.tMin=int('tMin',1,0,59);cfg.tSec=int('tSec',30,0,59);
+    if(cfg.useTimer&&cfg.tMin*60+cfg.tSec===0)cfg.tSec=30;
+    save();
+    $('cAmpm').classList.toggle('hide',cfg.mode!=='ampm');
+    $('cColon').classList.toggle('hide',!cfg.incMin);$('cM').classList.toggle('hide',!cfg.incMin);
+    ['cCity','cAmpm','cH','cM'].forEach(function(id){$(id).classList.add('empty')});last=null;
+    stopTimer();total=cfg.tMin*60+cfg.tSec;left=total;draw();show(true);
+  };
+  $('backBtn').onclick=function(){stopTimer();show(false)};
+
+  var last=null;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function pick(a){return a[rnd(a.length)]}
+  function pickCity(){var pool=cfg.cities.filter(function(c){return c!==last});return pick(pool.length?pool:cfg.cities)}
+  function pickHour(){
+    if(cfg.mode==='24h'){if(cfg.irrH&&Math.random()<.55)return pick([4,7,9,14,17,19]);return rnd(24)}
+    if(cfg.irrH&&Math.random()<.55)return pick([4,7,9]);return rnd(12)+1}
+  function pickMin(){
+    if(cfg.unit==='10')return rnd(6)*10;
+    if(cfg.unit==='5')return rnd(12)*5;
+    if(cfg.irrM&&Math.random()<.55)return pick([1,3,4,6,8,10]);return rnd(60)}
+  function pad(n){return(n<10?'0':'')+n}
+  function flip(id,text,delay){setTimeout(function(){var el=$(id);el.classList.remove('empty','flip');void el.offsetWidth;
+    el.textContent=text;el.classList.add('flip')},delay)}
+  $('goBtn').onclick=function(){
+    var city=pickCity();last=city;
+    flip('cCity',city,0);
+    if(cfg.mode==='ampm')flip('cAmpm',Math.random()<.5?'오전':'오후',80);
+    flip('cH',String(pickHour()),160);
+    if(cfg.incMin)flip('cM',pad(pickMin()),240);
+    if(cfg.useTimer)startTimer();
+  };
+
+  var total=90,left=90,iv=null,running=false,started=false,tm=$('tm'),pauseBtn=$('pauseBtn');
+  function draw(){var m=Math.floor(left/60),s=left%60;tm.textContent=pad(m)+':'+pad(s);
+    tm.classList.toggle('expired',started&&left===0)}
+  function tick(){if(left>0){left--;draw()}if(left===0){clearInterval(iv);iv=null;running=false;draw()}}
+  function startTimer(){clearInterval(iv);left=total;started=true;running=true;pauseBtn.textContent='pause';draw();iv=setInterval(tick,1000)}
+  function stopTimer(){clearInterval(iv);iv=null;running=false;started=false;pauseBtn.textContent='pause';tm.classList.remove('expired')}
+  pauseBtn.onclick=function(){if(running){clearInterval(iv);iv=null;running=false;pauseBtn.textContent='resume'}
+    else if(left>0&&started){running=true;pauseBtn.textContent='pause';iv=setInterval(tick,1000)}};
+  $('resetBtn').onclick=function(){if(started)startTimer()};
+  draw();
+})();
+</script>
+</body>
+</html>
