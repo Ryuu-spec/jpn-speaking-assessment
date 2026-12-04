@@ -76,3 +76,50 @@ function storeSortByOrder(list, cat) {
     .sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.c; });
 }
 function storeSaveOrder(cat, ids) { var o = storeOrder(); o[cat] = ids; return trySetLocalStorage('jpn_order_v1', JSON.stringify(o)); }
+
+/* ─── 백업 저장 / 불러오기 ───
+   이 도구가 브라우저에 저장한 모든 것(표현·상황·순서·설정 + 그림·소리 파일)을 파일 하나로 내보내고 다시 넣습니다.
+   localStorage는 이 버전의 이름표(개인용 'jpn_', 판매용 'jpns_')로 시작하는 것만 다룹니다. */
+function storePrefix() { return STORE.OV.slice(0, STORE.OV.indexOf('card_')); }
+function blobToDataURL(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(b); }); }
+function storeExport() {
+  var pre = storePrefix(), local = {};
+  for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(pre) === 0) local[k] = localStorage.getItem(k); }
+  return openImageDB().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(IDB_STORE_NAME, 'readonly'), st = tx.objectStore(IDB_STORE_NAME), keys = [], vals = [];
+      st.openCursor().onsuccess = function (e) { var c = e.target.result; if (c) { keys.push(c.key); vals.push(c.value); c.continue(); } };
+      tx.oncomplete = function () { res({ keys: keys, vals: vals }); }; tx.onerror = function () { rej(tx.error); };
+    });
+  }).then(function (r) {
+    return Promise.all(r.vals.map(blobToDataURL)).then(function (urls) {
+      var media = {}; r.keys.forEach(function (k, i) { media[k] = urls[i]; });
+      var data = { tool: '기본 인사 표현 말하기', prefix: pre, saved: new Date().toISOString(), local: local, media: media };
+      var d = new Date(), name = '인사표현_백업_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.json';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      return name;
+    });
+  });
+}
+function storeImport(file) {
+  return file.text().then(function (txt) {
+    var data = JSON.parse(txt);
+    if (!data || !data.local || data.tool !== '기본 인사 표현 말하기') throw new Error('이 도구의 백업 파일이 아니에요.');
+    var pre = storePrefix(), from = data.prefix || pre;
+    /* 지금 저장된 것 지우고 백업 내용으로 바꾸기 (개인용↔판매용 백업도 이름표만 바꿔서 넣음) */
+    var old = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(pre) === 0) old.push(k); }
+    old.forEach(function (k) { localStorage.removeItem(k); });
+    Object.keys(data.local).forEach(function (k) { localStorage.setItem(pre + k.slice(from.length), data.local[k]); });
+    return openImageDB().then(function (db) {
+      var keys = Object.keys(data.media || {});
+      return Promise.all(keys.map(function (k) { return fetch(data.media[k]).then(function (r) { return r.blob(); }); })).then(function (blobs) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction(IDB_STORE_NAME, 'readwrite'), st = tx.objectStore(IDB_STORE_NAME);
+          keys.forEach(function (k, i) { st.put(blobs[i], k); });
+          tx.oncomplete = function () { res(keys.length); }; tx.onerror = function () { rej(tx.error); };
+        });
+      });
+    });
+  });
+}
