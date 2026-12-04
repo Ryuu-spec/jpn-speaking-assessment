@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기본 인사 표현 말하기 - 설정</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#c8d9db}
+  body{font-family:'Noto Sans KR',sans-serif;color:#222}
+  button,input,select{font-family:inherit}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+  .frame{position:absolute;left:40px;top:44px;width:1200px;height:640px;background:#000;border-radius:24px}
+  .back{position:absolute;left:22px;top:27px;height:42px;padding:0 18px;border-radius:21px;background:#2b2b2b;color:#ddd;font-size:17px;text-decoration:none;display:flex;align-items:center;font-weight:700;z-index:2}
+  .back:hover{background:#3a3a3a;color:#fff}
+  .title{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:600px;height:72px;border-radius:36px;
+         background:#3d3d3d;color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .inner{position:absolute;left:8px;top:98px;right:8px;bottom:8px;background:#fff;border-radius:18px;overflow:hidden}
+  .spanel{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#e3ecee;border-radius:12px}
+  .scol{position:absolute;top:16px}
+  .scol.l{left:28px;width:560px}.scol.r{left:624px;width:500px}
+  .slabel{font-size:18px;font-weight:700;color:#3d5558;margin:0 0 8px 4px;display:flex;align-items:center;gap:10px}
+  .slabel .hint{font-weight:400;margin:0}
+  .sec{margin-bottom:16px}
+  .card{background:#fff;border-radius:14px;border:2px solid #b9cfd2;padding:8px 16px;margin-bottom:8px;font-size:18px;display:flex;align-items:center;gap:12px;min-height:52px}
+  .card .grow{flex:1}
+  .stepper{display:flex;align-items:center;gap:0;border:2px solid #b9cfd2;border-radius:12px;overflow:hidden}
+  .stepper button{width:44px;height:38px;border:0;background:#f1f6f7;font-size:22px;font-weight:700;cursor:pointer;color:#2f6f6f}
+  .stepper button:hover{background:#dbeaec}
+  .stepper button:disabled{color:#bbb;cursor:default;background:#f6f6f6}
+  .stepper span{width:52px;text-align:center;font-size:22px;font-weight:900}
+  .card.q{min-height:46px;padding:4px 14px;margin-bottom:6px}
+  .q .no{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;font-size:17px;flex-shrink:0}
+  .q select{flex:1;font-size:18px;padding:4px 10px;border:2px solid #b9cfd2;border-radius:10px;background:#fff;outline:none;cursor:pointer}
+  .q select:focus{border-color:#2f6f6f}
+  .q .cnt{font-size:14px;color:#7a8b8d;width:48px;text-align:right}
+  /* [multi] 문항마다 분류 여러 개 고르기 */
+  .card.q{position:relative}
+  .pick{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:18px;padding:4px 10px;border:2px solid #b9cfd2;border-radius:10px;
+        background:#fff;cursor:pointer;text-align:left;height:38px}
+  .pick:hover,.pick.open{border-color:#2f6f6f}
+  .pick .txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pick .plus{font-size:13px;color:#2f6f6f;background:#e3f0f0;border-radius:10px;padding:1px 8px;font-weight:700}
+  .pick .car{color:#2f6f6f;font-size:13px;font-weight:700;border:1.5px solid #9cc3c3;border-radius:8px;padding:1px 7px;white-space:nowrap}
+  .pick:hover .car{background:#2f6f6f;color:#fff;border-color:#2f6f6f}
+  .ex{font-size:14px;color:#6b7f81;margin:-2px 0 8px 4px}
+  .ex b{color:#2f6f6f}
+  .pick.empty{border-style:dashed;border-color:#7fb0b0;background:#f6fbfb}
+  .pick.empty .txt{color:#2f6f6f;font-weight:700}
+  .card.q.need{border-color:#e0362c;box-shadow:0 0 0 3px rgba(224,54,44,.15)}
+  .pop{position:absolute;left:calc(100% + 10px);width:300px;background:#fff;border:2px solid #2f6f6f;border-radius:14px;
+       box-shadow:0 10px 30px rgba(0,0,0,.2);padding:8px;z-index:20;max-height:330px;overflow-y:auto}
+  .pop .ph{font-size:14px;color:#6b7f81;padding:4px 8px 6px}
+  .pop label{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;cursor:pointer;font-size:17px}
+  .pop label:hover{background:#f1f6f7}
+  .pop input{width:20px;height:20px;accent-color:#2f6f6f}
+  .pop .n{margin-left:auto;font-size:13px;color:#7a8b8d}
+  .pop .done{display:block;width:100%;margin-top:6px;border:0;border-radius:10px;background:#2f6f6f;color:#fff;font-size:16px;font-weight:700;padding:8px;cursor:pointer}
+  .toggle{position:relative;width:52px;height:28px;flex-shrink:0;display:inline-block}
+  .toggle input{display:none}
+  .toggle i{position:absolute;inset:0;background:#ccc;border-radius:50px;cursor:pointer;transition:.3s}
+  .toggle i::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+  .toggle input:checked+i{background:#2f6f6f}
+  .toggle input:checked+i::before{transform:translateX(24px)}
+  .field input{border:2px solid #b9cfd2;border-radius:8px;padding:4px 8px;font-size:18px;text-align:center;outline:none;width:70px}
+  .dim{opacity:.4;pointer-events:none}
+  .hint{font-size:14px;color:#6b7f81;margin:2px 0 0 4px}
+  .link{display:flex;align-items:center;gap:12px;text-decoration:none;color:#222;cursor:pointer}
+  .link:hover{border-color:#2f6f6f;background:#f6fbfb}
+  .link .ico{font-size:24px}
+  .link .t{font-weight:700}
+  .link .d{font-size:14px;color:#6b7f81}
+  .link .arr{margin-left:auto;font-size:22px;color:#2f6f6f}
+  .start{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:420px;height:58px;border:0;border-radius:29px;
+         background:#f5c040;color:#222;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .start:hover{filter:brightness(1.04)}
+  .err{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);color:#c0392b;font-weight:700;font-size:16px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="frame">
+    <a class="back" href="index.html">← 처음으로</a>
+    <div class="title">수행평가 설정</div>
+    <div class="inner">
+      <div class="spanel">
+        <div class="scol l">
+          <div class="sec">
+            <div class="slabel">📝 문항 <span class="hint">문항마다 상황을 고르면(여러 개 가능), 그 안의 표현 중 하나가 무작위로 나옵니다.</span></div>
+            <div class="card"><span class="grow">문항 수 <span class="hint" style="margin-left:6px">(1~5개)</span></span>
+              <div class="stepper"><button id="minus" title="줄이기">−</button><span id="n">3</span><button id="plus" title="늘리기">+</button></div></div>
+            <div class="ex" id="exHint">💡 문항마다 <b>「인사 표현 고르기」</b>를 눌러 상황을 고르세요. 여러 개를 묶어도 됩니다.</div>
+            <div id="qList"></div>
+          </div>
+        </div>
+        <div class="scol r">
+          <div class="sec">
+            <div class="slabel">⏱️ 타이머</div>
+            <div class="card"><span class="grow">타이머 사용 <span class="hint" style="margin-left:6px">Click Here를 누를 때마다 다시 시작</span></span><label class="toggle"><input type="checkbox" id="useTimer"><i></i></label></div>
+            <div class="card field" id="timerRow"><span class="grow">제한 시간</span>
+              <input type="number" id="tMin" min="0" max="59"> 분 <input type="number" id="tSec" min="0" max="59"> 초</div>
+          </div>
+        </div>
+        <div class="err" id="err"></div>
+        <button class="start" id="startBtn">▶ 수행평가 시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data/edition.js"></script>
+<script src="data/expressions.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var stage=$('stage');
+  function fit(){var w=innerWidth,h=innerHeight,s=Math.min(w/1280,h/720);
+    stage.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+
+  function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+
+  /* 말하기 연습(pick.html)에서 넣고 뺀 표현·상황을 그대로 반영 */
+  var ov=load('jpn_card_overrides_v1',{}); ov.edits=ov.edits||{}; ov.deleted=ov.deleted||[]; ov.added=ov.added||[];
+  var del={}; ov.deleted.forEach(function(id){del[id]=1});
+  var ALL=EXPRESSIONS.filter(function(c){return !del[c.id]}).map(function(c){var e=ov.edits[c.id];return e?Object.assign({},c,e):c}).concat(ov.added);
+  var cats=CATEGORIES.concat(load('jpn_category_overrides_v1',[])).map(function(c){return c.name});
+  function cardsOf(cat){return ALL.filter(function(c){return c.category===cat})}
+  cats=cats.filter(function(c){return cardsOf(c).length});   /* 표현이 하나도 없는 상황은 고를 수 없게 */
+
+  var COLORS=['#7b5ea7','#2f7dc0','#e0812f','#c94f7c','#3fa093'];
+  /* 처음에는 비어 있음 — 교사가 직접 고름 (예시를 미리 넣으면 '꼭 이걸 해야 하나'로 오해할 수 있어서) */
+  var KEY='jpn_simple_cfg2';
+  var DEF={qs:[[],[],[]],useTimer:false,tMin:0,tSec:30};
+  var cfg=Object.assign({},DEF,load(KEY,{}));
+  cfg.qs=(cfg.qs||DEF.qs).slice(0,5).map(function(q){return Array.isArray(q)?q:[q]}); if(!cfg.qs.length)cfg.qs=[[],[],[]];
+  function cardsOfQ(q){return ALL.filter(function(c){return q.indexOf(c.category)>=0})}
+  /* 학생 화면 라벨: 「감사 · 사과 표현」 */
+  function labelOf(q){if(q.length===1)return q[0];
+    var allPyo=q.every(function(n){return /\s표현$/.test(n)});
+    return allPyo?q.map(function(n){return n.replace(/\s표현$/,'')}).join(' · ')+' 표현':q.join(' · ')}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+
+  var openPop=null;
+  function closePop(){if(openPop){openPop.remove();openPop=null;render()}}
+  document.addEventListener('mousedown',function(e){if(openPop&&!openPop.contains(e.target)&&!e.target.closest('.pick'))closePop()});
+
+  function render(){
+    $('n').textContent=cfg.qs.length;
+    $('minus').disabled=cfg.qs.length<=1; $('plus').disabled=cfg.qs.length>=5;
+    var box=$('qList'); box.innerHTML='';
+    cfg.qs.forEach(function(q,i){
+      q=cfg.qs[i]=q.filter(function(n){return cats.indexOf(n)>=0});
+      var row=document.createElement('div'); row.className='card q';
+      var no=document.createElement('span'); no.className='no'; no.textContent=i+1; no.style.background=COLORS[i%5];
+      var pick=document.createElement('button'); pick.className='pick'+(q.length?'':' empty'); pick.type='button';
+      var txt=document.createElement('span'); txt.className='txt'; txt.textContent=q.length?q.join(', '):'인사 표현 고르기';
+      pick.appendChild(txt);
+      if(q.length>1){var pl=document.createElement('span');pl.className='plus';pl.textContent=q.length+'개 묶음';pick.appendChild(pl)}
+      var car=document.createElement('span'); car.className='car'; car.textContent=q.length?'바꾸기 ▾':'▾'; pick.appendChild(car);
+      var cnt=document.createElement('span'); cnt.className='cnt'; cnt.textContent=q.length?cardsOfQ(q).length+'개':'';
+      pick.onclick=function(){var was=openPop&&openPop.dataset.i==i;closePop();if(!was)showPop(i)};
+      row.appendChild(no); row.appendChild(pick); row.appendChild(cnt); box.appendChild(row);
+    });
+  }
+  function showPop(i){
+    var row=$('qList').children[i]; row.querySelector('.pick').classList.add('open');
+    var pop=document.createElement('div'); pop.className='pop'; pop.dataset.i=i;
+    if(i>=2)pop.style.bottom='-8px'; else pop.style.top='-8px';
+    pop.innerHTML='<div class="ph">문항 '+(i+1)+' · 여러 개 고를 수 있어요</div>';
+    cats.forEach(function(name){
+      var lb=document.createElement('label'); var cb=document.createElement('input'); cb.type='checkbox';
+      cb.checked=cfg.qs[i].indexOf(name)>=0;
+      cb.onchange=function(){
+        var q=cfg.qs[i];
+        if(cb.checked){if(q.indexOf(name)<0)q.push(name)}
+        else{q.splice(q.indexOf(name),1)}
+        q.sort(function(a,b){return cats.indexOf(a)-cats.indexOf(b)}); save();
+        var r=$('qList').children[i];
+        r.classList.remove('need');
+        r.querySelector('.txt').textContent=q.length?q.join(', '):'인사 표현 고르기'; r.querySelector('.cnt').textContent=q.length?cardsOfQ(q).length+'개':'';
+        r.querySelector('.pick').classList.toggle('empty',!q.length);
+      };
+      var nm=document.createElement('span'); nm.textContent=name;
+      var n=document.createElement('span'); n.className='n'; n.textContent=cardsOf(name).length+'개';
+      lb.appendChild(cb); lb.appendChild(nm); lb.appendChild(n); pop.appendChild(lb);
+    });
+    var done=document.createElement('button'); done.className='done'; done.type='button'; done.textContent='확인'; done.onclick=closePop;
+    pop.appendChild(done); row.appendChild(pop); openPop=pop;
+  }
+  $('minus').onclick=function(){closePop();if(cfg.qs.length>1){cfg.qs.pop();render();save()}};
+  $('plus').onclick=function(){closePop();if(cfg.qs.length<5){
+      cfg.qs.push([]);render();save()}};
+  render();
+
+  $('useTimer').checked=cfg.useTimer;$('tMin').value=cfg.tMin;$('tSec').value=cfg.tSec;
+  function sync(){$('timerRow').classList.toggle('dim',!$('useTimer').checked)}
+  $('useTimer').onchange=sync;sync();
+  function int(id,d){var v=parseInt($(id).value,10);if(isNaN(v))v=d;return Math.max(0,Math.min(59,v))}
+
+  $('startBtn').onclick=function(){
+    closePop();
+    var miss=-1;cfg.qs.forEach(function(q,i){if(miss<0&&!q.length)miss=i});
+    if(miss>=0){$('qList').children[miss].classList.add('need');$('err').textContent='문항 '+(miss+1)+'의 인사 표현을 골라 주세요.';return}
+    var empty=cfg.qs.filter(function(q){return !cardsOfQ(q).length});
+    if(empty.length){$('err').textContent='「'+empty[0].join(', ')+'」에 표현이 없습니다. 다른 상황을 고르거나 말하기 연습에서 표현을 넣어 주세요.';return}
+    $('err').textContent='';
+    cfg.useTimer=$('useTimer').checked;cfg.tMin=int('tMin',0);cfg.tSec=int('tSec',30);
+    if(cfg.useTimer&&cfg.tMin*60+cfg.tSec===0)cfg.tSec=30;
+    save();
+    var slots=cfg.qs.map(function(q){return{label:labelOf(q),cards:cardsOfQ(q)}});
+    try{
+      localStorage.setItem('jpn_slot_config',JSON.stringify(slots));
+      localStorage.setItem('jpn_simple_timer',JSON.stringify({use:cfg.useTimer,total:cfg.tMin*60+cfg.tSec}));
+      localStorage.setItem('jpn_simple_back','simple.html');
+    }catch(e){$('err').textContent='설정을 저장하지 못했습니다.';return}
+    location.href='student2.html';
+  };
+})();
+</script>
+</body>
+</html>

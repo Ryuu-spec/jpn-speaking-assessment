@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>말하기 연습 - 인사 표현 넣기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#c8d9db}
+  body{font-family:'Noto Sans KR',sans-serif;color:#222}
+  button,input{font-family:inherit}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+  .frame{position:absolute;left:40px;top:44px;width:1200px;height:640px;background:#000;border-radius:24px}
+  .title{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:520px;height:72px;border-radius:36px;
+         background:#3d3d3d;color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .back{position:absolute;left:22px;top:27px;height:42px;padding:0 18px;border-radius:21px;background:#2b2b2b;color:#ddd;font-size:17px;
+        text-decoration:none;display:flex;align-items:center;font-weight:700}
+  .back:hover{background:#3a3a3a;color:#fff}
+  .inner{position:absolute;left:8px;top:98px;right:8px;bottom:8px;background:#fff;border-radius:18px;overflow:hidden}
+  .spanel{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#e3ecee;border-radius:12px}
+  .scol{position:absolute;top:16px;bottom:78px;display:flex;flex-direction:column}
+  .scol.l{left:26px;width:330px}.scol.r{left:384px;right:26px}
+  .slabel{font-size:18px;font-weight:700;color:#3d5558;margin:0 0 8px 4px}
+  .slabel b{color:#2f6f6f}
+  .hint{font-size:14px;color:#6b7f81;margin:6px 0 0 4px}
+
+  /* 상황 목록 */
+  .sits{flex:1;min-height:0;overflow-y:auto;background:#fff;border:2px solid #b9cfd2;border-radius:14px;padding:8px}
+  .sit{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:10px;padding:9px 12px;font-size:17px;font-weight:700;color:#3d5558;cursor:pointer;text-align:left}
+  .sit:hover{background:#f1f6f7}
+  .sit.on{background:#2f6f6f;color:#fff}
+  .sit .grow{flex:1}
+  .sit .ck{width:24px;height:24px;border-radius:7px;border:2.5px solid #9fbfc2;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+  .sit .ck.on{background:#3DBFA0;border-color:#3DBFA0}
+  .sit .ck.on::after{content:"✓"}
+  .sit.on .ck{border-color:#cfe6e3}
+  .sit .empty{font-size:12px;font-weight:500;color:#b08a2e}
+  .sit.on .empty{color:#ffe39b}
+  .sit .x{border:0;background:transparent;color:inherit;opacity:.6;font-size:15px;cursor:pointer;padding:0 2px}
+  .sit .x:hover{opacity:1}
+
+  /* 가족호칭 도구와 같은 「목록 + 추가 칸」 */
+  .tags{flex:1;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;background:#fff;border-radius:14px;padding:12px;border:2px solid #b9cfd2}
+  .tag{display:flex;align-items:center;gap:8px;background:#d7e8e8;padding:5px 8px 5px 6px;border-radius:50px;max-width:100%;cursor:pointer}
+  .tag:hover{background:#c6dede}
+  .tag .th{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b0a37a}
+  .tag .th img{width:100%;height:100%;object-fit:cover}
+  .tag .k{font-size:17px;font-weight:700;white-space:nowrap}
+  .tag .j{font-family:'Klee One',serif;font-weight:600;font-size:15px;color:#4d6466;white-space:nowrap}
+  .tag .mb2{border:1.5px dashed #6f9a9b;background:#fff;color:#2f6f6f;border-radius:14px;padding:2px 9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tag .mb2:hover{background:#2f6f6f;color:#fff;border-style:solid}
+  .tag .mb2.has{border-style:solid;border-color:#2f7dc0;background:#2f7dc0;color:#fff}
+  .tag .th{cursor:pointer}
+  .tag .x{background:none;border:0;cursor:pointer;color:#555;font-size:17px;line-height:1;padding:0 4px}
+  .tag .x:hover{color:#d2452b}
+  .none{color:#8aa6a8;font-size:15px;padding:6px}
+  .addrow{display:flex;gap:8px;margin-top:8px}
+  .addrow input{flex:1;border:2px solid #a9c6c6;border-radius:10px;padding:8px 12px;font-size:17px;outline:none;background:#fff}
+  .addrow input:focus{border-color:#2f6f6f}
+  .addrow input.jp{font-family:'Klee One',serif;font-weight:600}
+  .addrow .fb{min-width:72px;background:#fff;color:#2f6f6f;border:2px dashed #7fb0b0;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .addrow .fb small{display:block;font-size:11px;font-weight:500;color:#7a9a9b}
+  .addrow .fb:hover{border-color:#2f6f6f;background:#f1f8f8}
+  .addrow .fb.has{border-style:solid;border-color:#2f7dc0;background:#eaf3fb;color:#2f7dc0}
+  .addcap{display:flex;gap:8px;margin-top:6px;font-size:13px;color:#6b7f81;padding-left:2px}
+  .addrow button.go{background:#2f6f6f;color:#fff;border:0;border-radius:10px;padding:8px 18px;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+  .foot{position:absolute;left:26px;right:26px;bottom:14px;display:flex;align-items:center;gap:12px}
+  .foot .grow{flex:1}
+  .mini{border:2px solid #b9cfd2;background:#fff;border-radius:12px;padding:7px 14px;font-size:14px;font-weight:700;color:#3d5558;cursor:pointer}
+  .mini:hover{border-color:#2f6f6f}
+  .next{border:0;border-radius:26px;background:#3DBFA0;color:#fff;font-size:19px;font-weight:900;padding:12px 26px;cursor:pointer;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .next:hover{filter:brightness(1.05)}
+
+  /* 표현 고치기 창 (그림·소리) */
+  .modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal.on{display:flex}
+  .mbox{width:640px;background:#fff;border-radius:20px;padding:22px 28px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .mbox h3{font-size:22px;font-weight:900;margin-bottom:14px;text-align:center}
+  .mrow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .mrow label{width:90px;font-size:16px;font-weight:700;color:#3d5558;flex-shrink:0}
+  .mrow input[type=text]{flex:1;border:2px solid #b9cfd2;border-radius:10px;padding:8px 12px;font-size:17px;outline:none}
+  .mrow input[type=text]:focus{border-color:#2f6f6f}
+  .mrow .mjp{font-family:'Klee One',serif;font-weight:600}
+  .opt{font-size:13px;color:#8aa6a8;font-weight:500;display:block}
+  .media{display:flex;align-items:center;gap:10px;flex:1}
+  .thumb{width:84px;height:64px;border-radius:10px;border:2px solid #dbe4e5;background:#f4f8f8;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px}
+  .thumb img{width:100%;height:100%;object-fit:contain}
+  .mb{border:2px solid #b9cfd2;background:#fff;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;color:#3d5558;cursor:pointer}
+  .mb:hover{border-color:#2f6f6f}
+  .mb.play{background:#2f7dc0;border-color:#2f7dc0;color:#fff}
+  .sndname{font-size:14px;color:#6b7f81}
+  .merr{color:#c0392b;font-size:14px;font-weight:700;min-height:18px;margin:0 0 8px 102px}
+  .mbtns{display:flex;gap:10px;justify-content:flex-end}
+  .mbtns button{border:0;border-radius:12px;padding:10px 22px;font-size:17px;font-weight:700;cursor:pointer}
+  .mbtns .cancel{background:#eef2f2;color:#5b7375}
+  .mbtns .ok{background:#2f6f6f;color:#fff}
+  .toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#2b2b2b;color:#fff;padding:8px 18px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;white-space:nowrap}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="frame">
+    <a class="back" href="index.html">← 처음으로</a>
+    <div class="title">말하기 연습</div>
+    <div class="inner">
+      <div class="spanel">
+        <div class="scol l">
+          <div class="slabel">① 상황 고르기 <span style="font-size:13px;font-weight:500;color:#6b7f81">☑ 체크한 상황을 연습해요</span></div>
+          <div class="sits" id="sits"></div>
+          <div class="addrow"><input type="text" id="newSit" maxlength="12" placeholder="새 상황 (예: 초대)"><button class="go" id="addSit">추가</button></div>
+        </div>
+        <div class="scol r">
+          <div class="slabel">② 「<b id="curName"></b>」 인사 표현 넣기</div>
+          <div class="tags" id="tags"></div>
+          <div class="addrow"><button class="fb" id="newImgBtn">그림</button><input type="text" id="newKr" placeholder="한국어 (예: 좋은 아침이에요.)"><input type="text" id="newJp" class="jp" placeholder="일본어 (예: おはようございます。)"><button class="fb" id="newSndBtn">🔊 소리</button><button class="go" id="addExp">추가</button></div>
+          <div class="hint">새 표현은 아래 줄에 <b style="color:#2f6f6f">그림 · 한국어 · 일본어 · 소리</b>를 넣고 「추가」. 이미 있는 표현은 [+그림] [+소리]로 넣고, 필요 없으면 ✕로 빼세요.</div>
+        </div>
+        <div class="foot">
+          <button class="mini" id="resetBtn">↺ 이 상황을 처음 표현으로 되돌리기</button>
+          <span class="grow"></span>
+          <a class="mini" id="allPrac" href="practice.html" style="text-decoration:none">전체 상황 연습</a>
+          <a class="next" id="startPrac" href="practice.html">▶ 연습 시작</a>
+        </div>
+      </div>
+
+      <div class="modal" id="modal">
+        <div class="mbox">
+          <h3>그림 · 소리 넣기 / 표현 고치기</h3>
+          <div class="mrow"><label>한국어</label><input type="text" id="mKr"></div>
+          <div class="mrow"><label>일본어</label><input type="text" id="mJp" class="mjp"></div>
+          <div class="mrow"><label>그림</label>
+            <div class="media"><div class="thumb" id="mThumb">없음</div><button class="mb" id="mImgPick">그림 고르기</button><button class="mb" id="mImgDel">빼기</button></div></div>
+          <div class="mrow"><label>소리</label>
+            <div class="media"><button class="mb play" id="mSndPlay">▶ 듣기</button><span class="sndname" id="mSndName">없음</span><button class="mb" id="mSndPick">소리 파일 고르기</button><button class="mb" id="mSndDel">빼기</button></div></div>
+          <div class="merr" id="mErr"></div>
+          <div class="mbtns"><button class="cancel" id="mCancel">취소</button><button class="ok" id="mSave">저장</button></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="imgIn" accept="image/*" style="display:none">
+<input type="file" id="qImgIn" accept="image/*" style="display:none">
+<input type="file" id="nImgIn" accept="image/*" style="display:none">
+<input type="file" id="nSndIn" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none">
+<input type="file" id="qSndIn" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none">
+<input type="file" id="sndIn" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none">
+
+<script src="data/expressions.js"></script>
+<script src="data/idb-images.js"></script>
+<script src="data/store.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  fitStage($('stage'));
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},1700)}
+  var cats=storeCats(), cur=cats[0];
+  var prac=loadJSON('jpn_practice_pick',[],Array.isArray);          /* 연습할 상황(체크) */
+  function savePrac(){trySetLocalStorage('jpn_practice_pick',JSON.stringify(prac))}
+  var baseCatNames=CATEGORIES.map(function(c){return c.name});
+
+  function render(){
+    cats=storeCats(); if(cats.indexOf(cur)<0)cur=cats[0];
+    var all=storeAll();
+    /* 왼쪽: 상황 목록 */
+    var sb=$('sits'); sb.innerHTML='';
+    cats.forEach(function(name){
+      var n=all.filter(function(c){return c.category===name}).length;
+      var b=document.createElement('button'); b.className='sit'+(name===cur?' on':'');
+      var ck=document.createElement('span'); ck.className='ck'+(prac.indexOf(name)>=0?' on':''); ck.title='연습할 상황으로 체크';
+      ck.onclick=function(ev){ev.stopPropagation();var i=prac.indexOf(name);if(i>=0)prac.splice(i,1);else prac.push(name);savePrac();render()};
+      b.appendChild(ck);
+      var t=document.createElement('span'); t.className='grow'; t.textContent=shortCat(name); b.appendChild(t);
+      if(!n){var e=document.createElement('span');e.className='empty';e.textContent='비어 있음';b.appendChild(e)}
+      if(baseCatNames.indexOf(name)<0){                 /* 선생님이 만든 상황만 지울 수 있음 */
+        var x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.title='상황 지우기';
+        x.onclick=function(ev){ev.stopPropagation();
+          if(n){toast('표현을 먼저 모두 빼야 지울 수 있어요');return}
+          trySetLocalStorage(STORE.CAT,JSON.stringify(storeCustomCats().filter(function(c){return c.name!==name})));render()};
+        b.appendChild(x);
+      }
+      b.onclick=function(){cur=name;render()}; sb.appendChild(b);
+    });
+    /* 오른쪽: 이 상황의 인사 표현 */
+    $('curName').textContent=shortCat(cur);
+    prac=prac.filter(function(n){return cats.indexOf(n)>=0}).sort(function(a,b){return cats.indexOf(a)-cats.indexOf(b)});
+    var go=prac.length?prac:[cur];
+    $('startPrac').textContent='▶ '+go.map(shortCat).join(' · ')+' 연습 시작';
+    $('startPrac').href='practice.html?cat='+go.map(encodeURIComponent).join('|');
+    var tb=$('tags'); tb.innerHTML='';
+    var list=all.filter(function(c){return c.category===cur});
+    if(!list.length)tb.innerHTML='<div class="none">아직 표현이 없어요. 아래에 한국어와 일본어를 적고 「추가」를 누르세요.</div>';
+    list.forEach(function(c){
+      var t=document.createElement('span'); t.className='tag'; t.title='눌러서 표현 고치기';
+      var k=document.createElement('span'); k.className='k'; k.textContent=c.koreanHint||'';
+      var j=document.createElement('span'); j.className='j'; j.textContent=jpText(c);
+      /* 순서: 그림 → 한국어 → 일본어 → 소리 */
+      if(c.image){var th=document.createElement('span');th.className='th';th.title='그림 바꾸기/빼기';
+        var I=document.createElement('img');mediaSrc(c.image,function(u){I.src=u});th.appendChild(I);
+        th.onclick=function(ev){ev.stopPropagation();openModal(c)};t.appendChild(th)}
+      else{var bi=document.createElement('button');bi.className='mb2';bi.textContent='+그림';bi.title='그림 파일 넣기';
+        bi.onclick=function(ev){ev.stopPropagation();quickFor=c;$('qImgIn').click()};t.appendChild(bi)}
+      t.appendChild(k); t.appendChild(j);
+      var bs=document.createElement('button');bs.className='mb2'+(c.audio?' has':'');bs.textContent=c.audio?'🔊 소리':'+소리';
+      bs.title=c.audio?'소리 듣기/바꾸기':'소리 파일 넣기';
+      bs.onclick=function(ev){ev.stopPropagation();if(c.audio)openModal(c);else{quickFor=c;$('qSndIn').click()}};t.appendChild(bs);
+      var x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.title='빼기';
+      x.onclick=function(ev){ev.stopPropagation();removeExp(c)};
+      t.appendChild(x); t.onclick=function(){openModal(c)}; tb.appendChild(t);
+    });
+    var o=storeOv(); var hasDel=EXPRESSIONS.some(function(c){return c.category===cur&&(o.deleted.indexOf(c.id)>=0||o.edits[c.id])});
+    $('resetBtn').style.visibility=hasDel?'visible':'hidden';
+  }
+
+  /* [+그림] [+소리] 바로 넣기 */
+  var quickFor=null;
+  $('qImgIn').onchange=function(){var f=this.files[0];this.value='';var c=quickFor;if(!f||!c)return;
+    compressImageFile(f,{maxWidth:800,quality:.8}).then(saveImageToIdb).then(function(ref){storeSetFields(c.id,{image:ref});toast('그림을 넣었어요');render()})
+      .catch(function(){toast('그림을 넣지 못했어요')})};
+  $('qSndIn').onchange=function(){var f=this.files[0];this.value='';var c=quickFor;if(!f||!c)return;
+    if(f.size>5*1024*1024){toast('5MB보다 작은 소리 파일을 넣어 주세요');return}
+    saveImageToIdb(f).then(function(ref){storeSetFields(c.id,{audio:ref});toast('소리를 넣었어요');render()}).catch(function(){toast('소리를 넣지 못했어요')})};
+
+  function removeExp(c){
+    var o=storeOv();
+    if(c.id>0){if(o.deleted.indexOf(c.id)<0)o.deleted.push(c.id)}
+    else{o.added=o.added.filter(function(x){return x.id!==c.id});cleanupOldImage(c.image,'');cleanupOldImage(c.audio,'')}
+    storeSaveOv(o); toast('「'+c.koreanHint+'」을(를) 뺐어요'); render();
+  }
+  var newImg=null, newSnd=null;
+  function showNew(){
+    var bi=$('newImgBtn'), bs=$('newSndBtn');
+    bi.classList.toggle('has',!!newImg); bs.classList.toggle('has',!!newSnd);
+    bi.innerHTML=newImg?'그림 ✓':'그림';
+    bs.innerHTML=newSnd?'🔊 소리 ✓':'🔊 소리';
+  }
+  $('newImgBtn').onclick=function(){$('nImgIn').click()};
+  $('newSndBtn').onclick=function(){$('nSndIn').click()};
+  $('nImgIn').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+    compressImageFile(f,{maxWidth:800,quality:.8}).then(function(b){newImg=b;showNew()}).catch(function(){toast('그림을 불러오지 못했어요')})};
+  $('nSndIn').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+    if(f.size>5*1024*1024){toast('5MB보다 작은 소리 파일을 넣어 주세요');return}
+    newSnd=f;showNew()};
+  function addExp(){
+    var k=$('newKr').value.trim(), j=$('newJp').value.trim();
+    if(!k){$('newKr').focus();toast('한국어를 적어 주세요');return}
+    if(!j){$('newJp').focus();toast('일본어를 적어 주세요');return}
+    Promise.all([newImg?saveImageToIdb(newImg):Promise.resolve(''), newSnd?saveImageToIdb(newSnd):Promise.resolve('')]).then(function(r){
+      var o=storeOv(); var id=Math.min(0,...o.added.map(function(x){return x.id}))-1;
+      o.added.push({id:id,category:cur,subtype:null,koreanHint:k,bubbleLine1:j,bubbleLine1Kanji:null,bubbleLine2:'',image:r[0],audio:r[1]});
+      if(storeSaveOv(o)){$('newKr').value='';$('newJp').value='';newImg=null;newSnd=null;showNew();$('newKr').focus();toast('추가했어요');render()}
+    }).catch(function(){toast('저장하지 못했어요')});
+  }
+  $('addExp').onclick=addExp;
+  $('newKr').onkeydown=function(e){if(e.key==='Enter')$('newJp').focus()};
+  $('newJp').onkeydown=function(e){if(e.key==='Enter')addExp()};
+  function addSit(){
+    var v=$('newSit').value.trim(); if(!v){$('newSit').focus();return}
+    if(!/표현$/.test(v))v+=' 표현';
+    if(cats.indexOf(v)>=0){cur=v;render();toast('이미 있는 상황이에요');return}
+    var cc=storeCustomCats(); cc.push({id:'custom-'+Date.now(),name:v}); trySetLocalStorage(STORE.CAT,JSON.stringify(cc));
+    $('newSit').value=''; cur=v; render(); $('newKr').focus();
+  }
+  $('addSit').onclick=addSit; $('newSit').onkeydown=function(e){if(e.key==='Enter')addSit()};
+  $('resetBtn').onclick=function(){
+    var o=storeOv(); EXPRESSIONS.forEach(function(c){if(c.category===cur){o.deleted=o.deleted.filter(function(i){return i!==c.id});delete o.edits[c.id]}});
+    storeSaveOv(o); toast('처음 표현으로 되돌렸어요'); render();
+  };
+
+  /* ── 표현 고치기 창 ── */
+  var editing=null, mImg='', mSnd='', imgBlob=null, sndFile=null, player=null;
+  function stopPlay(){if(player){player.pause();player=null}}
+  function showThumb(src){var t=$('mThumb');t.innerHTML='';if(src){var I=document.createElement('img');I.src=src;t.appendChild(I)}else t.textContent='없음';$('mImgDel').style.display=src?'':'none'}
+  function showSnd(name){$('mSndName').textContent=name||'없음';$('mSndPlay').style.display=name?'':'none';$('mSndDel').style.display=name?'':'none'}
+  function openModal(c){
+    editing=c; imgBlob=null; sndFile=null; stopPlay();
+    $('mKr').value=c.koreanHint||''; $('mJp').value=jpText(c);
+    mImg=c.image||''; mSnd=c.audio||'';
+    if(mImg)mediaSrc(mImg,showThumb); else showThumb('');
+    showSnd(mSnd?'넣은 소리':''); $('mErr').textContent=''; $('modal').classList.add('on');
+  }
+  function closeModal(){stopPlay();$('modal').classList.remove('on')}
+  $('mCancel').onclick=closeModal;
+  $('mImgPick').onclick=function(){$('imgIn').click()};
+  $('imgIn').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+    compressImageFile(f,{maxWidth:800,quality:.8}).then(function(b){imgBlob=b;mImg='new';showThumb(URL.createObjectURL(b))}).catch(function(){$('mErr').textContent='그림을 불러오지 못했어요.'})};
+  $('mImgDel').onclick=function(){imgBlob=null;mImg='';showThumb('')};
+  $('mSndPick').onclick=function(){$('sndIn').click()};
+  $('sndIn').onchange=function(){var f=this.files[0];this.value='';if(!f)return;
+    if(f.size>5*1024*1024){$('mErr').textContent='5MB보다 작은 소리 파일을 넣어 주세요.';return}
+    sndFile=f;mSnd='new';showSnd(f.name)};
+  $('mSndDel').onclick=function(){sndFile=null;mSnd='';stopPlay();showSnd('')};
+  $('mSndPlay').onclick=function(){stopPlay();
+    if(sndFile){player=new Audio(URL.createObjectURL(sndFile));player.play().catch(function(){})}
+    else if(mSnd)mediaSrc(mSnd,function(u){if(u){player=new Audio(u);player.play().catch(function(){})}})};
+  $('mSave').onclick=function(){
+    var k=$('mKr').value.trim(), j=$('mJp').value.trim();
+    if(!k||!j){$('mErr').textContent='한국어와 일본어를 모두 적어 주세요.';return}
+    Promise.all([imgBlob?saveImageToIdb(imgBlob):Promise.resolve(mImg), sndFile?saveImageToIdb(sndFile):Promise.resolve(mSnd)]).then(function(r){
+      var img=r[0]||'', snd=r[1]||'';
+      if(editing.image!==img)cleanupOldImage(editing.image,img);
+      if(editing.audio&&editing.audio!==snd)cleanupOldImage(editing.audio,snd);
+      var fields={koreanHint:k,image:img,audio:snd};
+      if(j!==jpText(editing)){fields.bubbleLine1=j;fields.bubbleLine1Kanji=null;fields.bubbleLine2=''}
+      storeSetFields(editing.id,fields); closeModal(); toast('저장했어요'); render();
+    }).catch(function(){$('mErr').textContent='저장하지 못했어요. 다시 해 주세요.'});
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기본 인사 표현 - 말하기 연습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#c8d9db}
+  body{font-family:'Noto Sans KR',sans-serif;color:#222}
+  button{font-family:inherit}
+  #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+  .frame{position:absolute;left:40px;top:44px;width:1200px;height:640px;background:#000;border-radius:24px}
+  .title{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:520px;height:72px;border-radius:36px;
+         background:#3d3d3d;color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+  .back{position:absolute;left:22px;top:27px;height:42px;padding:0 18px;border-radius:21px;border:0;background:#2b2b2b;color:#ddd;font-size:17px;
+        text-decoration:none;display:flex;align-items:center;font-weight:700;cursor:pointer}
+  .back:hover{background:#3a3a3a;color:#fff}
+  .prog{position:absolute;right:28px;top:27px;height:42px;padding:0 20px;border-radius:21px;background:#fff;color:#2f6f6f;font-size:20px;font-weight:900;display:none;align-items:center}
+  .inner{position:absolute;left:8px;top:98px;right:8px;bottom:8px;background:#fff;border-radius:18px;overflow:hidden}
+  .screen{display:none;position:absolute;inset:0}
+  .screen.on{display:block}
+
+  /* ── 설정 ── */
+  .spanel{position:absolute;left:16px;top:16px;right:16px;bottom:16px;background:#e3ecee;border-radius:12px}
+  .scol{position:absolute;top:16px}
+  .scol.l{left:26px;width:520px}.scol.r{left:572px;width:560px}
+  .chips .chip{padding:7px 12px;font-size:17px;min-height:46px}
+  .slabel .right{margin-left:auto;display:flex;gap:6px}
+  .methods{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #b9cfd2;border-radius:14px;padding:8px 14px;font-size:16px}
+  .methods .sp{width:1px;height:26px;background:#dbe7e8}
+  /* 고른 표현 미리보기 */
+  .preview{background:#fff;border:2px solid #b9cfd2;border-radius:14px;height:334px;display:flex;flex-direction:column;overflow:hidden}
+  .pv-list{flex:1;overflow-y:auto;padding:4px 10px}
+  .pv-row{display:flex;align-items:center;gap:12px;padding:6px 4px;border-bottom:1px solid #eef3f3}
+  .pv-img{width:46px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0;border:1.5px solid #dbe7e8;background:#fff}
+  .pv-img img{width:100%;height:100%;object-fit:cover}
+  .pv-img.none{border:1.5px dashed #e0a92b;background:#fff8e6;color:#9a6b00;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+  .pv-kr{font-size:16px;font-weight:700;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-jp{font-family:'Klee One',serif;font-weight:600;font-size:15px;color:#555;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-cat{font-size:13px;font-weight:700;color:#2f6f6f;padding:8px 4px 2px}
+  .pv-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#8aa6a8;font-size:16px;line-height:1.6;padding:20px}
+  .pv-foot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:2px solid #eef3f3;background:#f8fbfb}
+  .pv-foot .miss{font-size:14px;color:#9a6b00;font-weight:700}
+  .pv-foot a{margin-left:auto;text-decoration:none;background:#2f6f6f;color:#fff;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;white-space:nowrap}
+  .pv-foot a:hover{background:#245858}
+  .slabel{font-size:18px;font-weight:700;color:#3d5558;margin:0 0 8px 4px;display:flex;align-items:center;gap:10px}
+  .hint{font-size:14px;color:#6b7f81;font-weight:400}
+  .sec{margin-bottom:16px}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #b9cfd2;border-radius:14px;padding:10px 14px;cursor:pointer;font-size:18px;font-weight:700;color:#3d5558;text-align:left}
+  .chip:hover{border-color:#2f6f6f}
+  .chip .box{width:24px;height:24px;border-radius:7px;border:2px solid #9fbfc2;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+  .chip .n{margin-left:auto;font-size:14px;font-weight:500;color:#7a8b8d}
+  .chip.on{border-color:#2f6f6f;background:#eef7f6}
+  .chip.on .box{background:#2f6f6f;border-color:#2f6f6f}
+  .chip.on .box::after{content:"✓"}
+  .allrow{display:flex;gap:8px;margin-top:10px}
+  .mini{border:2px solid #b9cfd2;background:#fff;border-radius:10px;padding:5px 12px;font-size:14px;font-weight:700;color:#3d5558;cursor:pointer}
+  .mini:hover{border-color:#2f6f6f}
+  .card{background:#fff;border-radius:14px;border:2px solid #b9cfd2;padding:8px 16px;margin-bottom:8px;font-size:18px;display:flex;align-items:center;gap:12px;min-height:52px}
+  .card .grow{flex:1}
+  .seg{display:flex;gap:4px;background:#f1f6f7;border-radius:50px;padding:4px}
+  .seg button{border:0;background:transparent;border-radius:50px;padding:6px 16px;font-size:16px;color:#6b7f81;cursor:pointer}
+  .seg button.on{background:#2f6f6f;color:#fff;font-weight:700}
+  .toggle{position:relative;width:52px;height:28px;flex-shrink:0;display:inline-block}
+  .toggle input{display:none}
+  .toggle i{position:absolute;inset:0;background:#ccc;border-radius:50px;cursor:pointer;transition:.3s}
+  .toggle i::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+  .toggle input:checked+i{background:#2f6f6f}
+  .toggle input:checked+i::before{transform:translateX(24px)}
+  .link{display:flex;align-items:center;gap:12px;text-decoration:none;color:#222}
+  .link:hover{border-color:#2f6f6f;background:#f6fbfb}
+  .link .t{font-weight:700;font-size:17px}.link .d{font-size:13px;color:#6b7f81}
+  .link .arr{margin-left:auto;font-size:22px;color:#2f6f6f}
+  .sum{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);font-size:16px;color:#3d5558;white-space:nowrap}
+  .sum b{color:#2f6f6f}
+  .sum.err{color:#c0392b;font-weight:700}
+  .start{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:420px;height:58px;border:0;border-radius:29px;
+         background:#3DBFA0;color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+  .start:hover{filter:brightness(1.05)}
+
+  .chip.add{border-style:dashed;color:#2f6f6f;justify-content:center}
+  .chip.add:hover{background:#f6fbfb}
+  /* 추가 창 */
+  .modal{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal.on{display:flex}
+  .mbox{width:620px;background:#fff;border-radius:20px;padding:24px 28px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .mbox h3{font-size:22px;font-weight:900;margin-bottom:14px;text-align:center}
+  .mrow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .mrow label{width:96px;font-size:16px;font-weight:700;color:#3d5558;flex-shrink:0}
+  .mrow select,.mrow input{flex:1;border:2px solid #b9cfd2;border-radius:10px;padding:8px 12px;font-size:17px;outline:none;background:#fff;font-family:inherit}
+  .mrow select:focus,.mrow input:focus{border-color:#2f6f6f}
+  .mrow input.mjp{font-family:'Klee One',serif;font-weight:600}
+  .mnote{font-size:14px;color:#6b7f81;margin:2px 0 12px 108px}
+  .mlist{max-height:92px;overflow-y:auto;margin:0 0 12px 108px;font-size:15px;color:#2f8a5a}
+  .mbtns{display:flex;gap:10px;justify-content:flex-end}
+  .mbtns button{border:0;border-radius:12px;padding:10px 22px;font-size:17px;font-weight:700;cursor:pointer}
+  .mbtns .cancel{background:#eef2f2;color:#5b7375}
+  .mbtns .ok{background:#2f6f6f;color:#fff}
+  .mbtns .ok2{background:#fff;color:#2f6f6f;border:2px solid #2f6f6f!important;margin-right:auto}
+  .merr{color:#c0392b;font-size:14px;font-weight:700;margin:-4px 0 10px 108px;min-height:18px}
+
+  /* ── 연습 ── */
+  .stage2{position:absolute;left:16px;top:16px;right:16px;bottom:96px;background:#bdd0d2;border:3px solid #111;border-radius:18px;box-shadow:0 6px 0 #111;
+          display:flex;align-items:center;justify-content:center;gap:40px;padding:24px 34px}
+  .pimg{width:290px;height:290px;background:#fff;border-radius:16px;border:3px solid #111;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .pimg img{width:100%;height:100%;object-fit:contain}
+  .bubble{position:relative;flex:1;max-width:800px;min-height:220px;background:#fff;border:3px solid #2f7dc0;border-radius:26px;padding:26px 22px;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 6px 18px rgba(47,125,192,.25)}
+  .bubble::before{content:"";position:absolute;left:-27px;top:50%;transform:translateY(-50%);border-style:solid;border-width:16px 27px 16px 0;border-color:transparent #2f7dc0 transparent transparent}
+  .bubble::after{content:"";position:absolute;left:-21px;top:50%;transform:translateY(-50%);border-style:solid;border-width:12px 25px 12px 0;border-color:transparent #fff transparent transparent}
+  .stage2.noimg .bubble::before,.stage2.noimg .bubble::after{display:none}
+  .kr{font-size:46px;font-weight:900;color:#2f7dc0;line-height:1.35;white-space:nowrap}
+  .stage2.noimg .bubble{max-width:1000px}
+  .revealed .kr{font-size:26px;color:#7a8b8d;font-weight:700}
+  .jp{display:none;margin-top:14px;padding-top:16px;border-top:2px dashed #cfdfe0;width:100%;font-family:'Klee One',serif;font-weight:600;font-size:50px;line-height:1.4;color:#1a1a1a;white-space:nowrap}
+  .jp small{font-size:.55em;font-weight:400;color:#666}
+  .revealed .jp{display:block}
+  .alt{display:none;font-size:18px;color:#888;margin-top:6px;font-family:'Klee One',serif}
+  .revealed .alt.has{display:block}
+  .note{display:none;margin-top:12px;font-size:15px;color:#9a6b00;background:#fff8e6;border-radius:10px;padding:6px 12px}
+  .revealed .note.has{display:block}
+  .ctrl{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:14px}
+  .btn{height:56px;border:0;border-radius:28px;padding:0 30px;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .btn.prev{background:#e3ecee;color:#3d5558;font-size:18px;padding:0 22px}
+  .btn.main{background:#f5c040;color:#222;min-width:260px}
+  .btn.say{background:#2f7dc0;color:#fff}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn:not(:disabled):hover{filter:brightness(1.05)}
+  .keyhint{position:absolute;right:26px;bottom:34px;font-size:13px;color:#9aaaab}
+
+  /* ── 완료 ── */
+  .done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  .done .ok{width:96px;height:96px;border-radius:50%;background:#e6f6f1;color:#2f8a76;font-size:52px;display:flex;align-items:center;justify-content:center}
+  .done h2{font-size:38px;font-weight:900}
+  .done p{font-size:18px;color:#6b7f81}
+  .done .row{display:flex;gap:14px;margin-top:10px}
+  .btn.assess{background:#f5c040;color:#222}
+  .btn.again{background:#3DBFA0;color:#fff}
+  .btn.set{background:#e3ecee;color:#3d5558}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="frame">
+    <a class="back" id="backTop" href="index.html">← 처음으로</a>
+    <div class="title" id="title">말하기 연습</div>
+    <div class="prog" id="prog">1 / 10</div>
+    <div class="inner">
+
+      <!-- ══ 연습 설정 ══ -->
+      <div class="screen on" id="scrSetup">
+        <div class="spanel">
+          <div class="scol l">
+            <div class="slabel">① 연습할 인사 표현 고르기 <span class="right"><button class="mini" id="allOn">모두</button><button class="mini" id="allOff">모두 빼기</button></span></div>
+            <div class="chips" id="chips"></div>
+            <div class="slabel" style="margin-top:14px">⚙️ 연습 방법</div>
+            <div class="methods"><span>카드 순서</span><div class="seg" id="order"><button data-v="seq">차례대로</button><button data-v="shuffle">섞어서</button></div>
+              <span class="sp"></span><span>🔊 발음 듣기</span><label class="toggle"><input type="checkbox" id="useTts"><i></i></label></div>
+          </div>
+          <div class="scol r" id="pvCol">
+            <div class="slabel">② 고른 표현 카드 확인 <span class="hint">이 카드들로 연습해요</span></div>
+            <div class="preview">
+              <div class="pv-list" id="pvList"></div>
+              <div class="pv-foot"><span class="miss" id="pvMiss"></span><a id="pvEdit" href="pick.html">✏️ 표현 고치기 · 그림/소리 넣기 →</a></div>
+            </div>
+          </div>
+          <div class="sum" id="sum"></div>
+          <button class="start" id="startBtn">▶ 말하기 연습 시작</button>
+        </div>
+      </div>
+
+      <!-- ══ 연습 ══ -->
+      <div class="screen" id="scrPlay">
+        <div class="stage2" id="cardBox">
+          <div class="pimg" id="pimg"><img id="pimgImg" alt=""></div>
+          <div class="bubble" id="bubble">
+            <div class="kr" id="kr"></div>
+            <div class="jp" id="jp"></div>
+            <div class="alt" id="alt"></div>
+            <div class="note" id="note"></div>
+          </div>
+        </div>
+        <div class="ctrl">
+          <button class="btn prev" id="prevBtn">◀ 이전</button>
+          <button class="btn say" id="sayBtn">🔊 듣기</button>
+          <button class="btn main" id="mainBtn">일본어 보기</button>
+        </div>
+        <div class="keyhint">스페이스바 / → : 다음</div>
+      </div>
+
+      <!-- ══ 인사 표현 추가 창 ══ -->
+      <div class="modal" id="addModal">
+        <div class="mbox">
+          <h3>➕ 인사 표현 추가</h3>
+          <div class="mrow"><label>분류</label><select id="mCat"></select></div>
+          <div class="mrow" id="mNewRow" style="display:none"><label>새 분류 이름</label><input id="mNewCat" placeholder="예: 초대 표현"></div>
+          <div class="mrow"><label>한국어</label><input id="mKr" placeholder="예: 정말 고맙습니다."></div>
+          <div class="mrow"><label>일본어</label><input id="mJp" class="mjp" placeholder="예: ほんとうに ありがとうございます。"></div>
+          <div class="merr" id="mErr"></div>
+          <div class="mlist" id="mList"></div>
+          <div class="mnote">그림은 나중에 「표현 카드 관리」에서 넣을 수 있어요. 그림이 없으면 말풍선만 크게 나와요.</div>
+          <div class="mbtns"><button class="cancel" id="mClose">닫기</button><button class="ok2" id="mCatOnly" style="display:none">분류만 만들고 카드 관리에서 넣기 →</button><button class="ok" id="mAdd">추가하기</button></div>
+        </div>
+      </div>
+
+      <!-- ══ 완료 ══ -->
+      <div class="screen" id="scrDone">
+        <div class="done">
+          <div class="ok">✓</div>
+          <h2>연습 완료!</h2>
+          <p id="doneMsg">고른 표현을 모두 연습했어요.</p>
+          <div class="row">
+            <button class="btn again" id="againBtn">↻ 한 번 더 (섞어서)</button>
+            <a class="btn assess" href="simple.html" style="display:flex;align-items:center;text-decoration:none">▶ 수행평가로 가기</a>
+            <button class="btn set" id="toSetBtn">인사 표현 바꾸기</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data/edition.js"></script>
+<script src="data/expressions.js"></script>
+<script src="data/idb-images.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var stage=$('stage');
+  function fit(){var w=innerWidth,h=innerHeight,s=Math.min(w/1280,h/720);
+    stage.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+
+  /* 카드 데이터: 원본 + 표현 카드 관리에서 바꾼 내용 */
+  var ov,ALL,cats,customCats;
+  function reload(){
+    ov=loadJSON('jpn_card_overrides_v1',null)||{}; ov.edits=ov.edits||{}; ov.deleted=ov.deleted||[]; ov.added=ov.added||[];
+    var del={}; ov.deleted.forEach(function(id){del[id]=1});
+    ALL=EXPRESSIONS.filter(function(c){return !del[c.id]}).map(function(c){var e=ov.edits[c.id];return e?Object.assign({},c,e):c}).concat(ov.added);
+    customCats=loadJSON('jpn_category_overrides_v1',[],Array.isArray);
+    cats=CATEGORIES.concat(customCats).map(function(c){return c.name});
+  }
+  reload();
+  function cardsOf(n){return ALL.filter(function(c){return c.category===n})}
+
+  var KEY='jpn_practice_cfg';
+  var cfg=Object.assign({cats:[],order:'seq',tts:true},loadJSON(KEY,{})||{});
+  cfg.cats=cfg.cats.filter(function(n){return cats.indexOf(n)>=0});
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+
+  /* ── 설정 화면 ── */
+  function renderSetup(){
+    var box=$('chips'); box.innerHTML='';
+    cats.forEach(function(name){
+      var b=document.createElement('button'); b.className='chip'+(cfg.cats.indexOf(name)>=0?' on':'');
+      b.innerHTML='<span class="box"></span><span></span><span class="n"></span>';
+      b.children[1].textContent=name; b.children[2].textContent=cardsOf(name).length+'장';
+      b.onclick=function(){var i=cfg.cats.indexOf(name);if(i>=0)cfg.cats.splice(i,1);else cfg.cats.push(name);
+        cfg.cats.sort(function(a,b){return cats.indexOf(a)-cats.indexOf(b)});save();renderSetup()};
+      box.appendChild(b);
+    });
+    var add=document.createElement('button'); add.className='chip add'; add.textContent='+ 인사 표현 추가';
+    add.onclick=openAdd; box.appendChild(add);
+    [].forEach.call($('order').children,function(b){b.classList.toggle('on',b.dataset.v===cfg.order)});
+    $('useTts').checked=cfg.tts;
+    renderPreview();
+    var n=cfg.cats.reduce(function(s,c){return s+cardsOf(c).length},0);
+    var sum=$('sum'); sum.classList.remove('err');
+    sum.innerHTML=cfg.cats.length?'연습할 표현 <b>'+n+'개</b> ('+cfg.cats.map(function(c){return c.replace(/\s표현$/,'')}).join(' · ')+')':'왼쪽에서 연습할 인사 표현을 골라 주세요.';
+  }
+  var pvCache={};
+  function renderPreview(){
+    var list=$('pvList'); list.innerHTML='';
+    var picked=cfg.cats.filter(function(c){return cats.indexOf(c)>=0});
+    $('pvCol').style.display=picked.length?'':'none';   /* 고른 다음에만 보여 줌 */
+    var miss=0;
+    if(!picked.length){list.innerHTML='<div class="pv-empty">왼쪽에서 인사 표현을 고르면<br>연습할 카드가 여기에 보여요.</div>'}
+    picked.forEach(function(cat){
+      var h=document.createElement('div'); h.className='pv-cat'; h.textContent=cat; list.appendChild(h);
+      var cs=cardsOf(cat);
+      if(!cs.length){var e=document.createElement('div');e.className='pv-row';e.innerHTML='<span class="pv-kr" style="color:#9a6b00">아직 표현이 없어요 → 아래 버튼으로 넣어 주세요</span>';list.appendChild(e)}
+      cs.forEach(function(c){
+        var r=document.createElement('div'); r.className='pv-row';
+        var im=document.createElement('div');
+        if(c.image){im.className='pv-img';var I=document.createElement('img');
+          if(isIdbImageRef(c.image)){if(pvCache[c.image])I.src=pvCache[c.image];else resolveImageSrc(c.image).then(function(u){pvCache[c.image]=u;I.src=u})}else I.src=c.image;
+          im.appendChild(I)}
+        else{im.className='pv-img none';im.innerHTML='그림<br>없음';miss++}
+        var k=document.createElement('span'); k.className='pv-kr'; k.textContent=c.koreanHint||'';
+        var j=document.createElement('span'); j.className='pv-jp'; j.textContent=jpText(c);
+        r.appendChild(im); r.appendChild(k); r.appendChild(j); list.appendChild(r);
+      });
+    });
+    $('pvMiss').textContent=miss?'그림 없는 카드 '+miss+'장':'';
+    $('pvEdit').href='pick.html';
+  }
+  [].forEach.call($('order').children,function(b){b.onclick=function(){cfg.order=b.dataset.v;save();renderSetup()}});
+  $('useTts').onchange=function(){cfg.tts=this.checked;save()};
+  $('allOn').onclick=function(){cfg.cats=cats.slice();save();renderSetup()};
+  $('allOff').onclick=function(){cfg.cats=[];save();renderSetup()};
+
+  /* ── 연습 진행 ── */
+  var queue=[],idx=0,revealed=false;
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function show(id){['scrSetup','scrPlay','scrDone'].forEach(function(s){$(s).classList.toggle('on',s===id)});
+    $('prog').style.display=id==='scrPlay'?'flex':'none';
+    var bt=$('backTop'); bt.textContent='← 인사 표현'; bt.href='pick.html'; bt.onclick=null}
+  function begin(order){
+    var list=[];cfg.cats.forEach(function(c){list=list.concat(cardsOf(c))});
+    queue=order==='shuffle'?shuffle(list):list; idx=0; revealed=false; show('scrPlay'); renderCard();
+  }
+  $('startBtn').onclick=function(){
+    if(!cfg.cats.length){var s=$('sum');s.textContent='연습할 인사 표현을 하나 이상 골라 주세요.';s.classList.add('err');return}
+    if(!cfg.cats.some(function(c){return cardsOf(c).length})){var s2=$('sum');s2.textContent='고른 분류에 카드가 없어요. 표현 카드 관리에서 추가해 주세요.';s2.classList.add('err');return}
+    begin(cfg.order);
+  };
+
+  function jpText(c){var a=c.bubbleLine1||'',b=c.bubbleLine2||'';return b&&!/^[。、！？!?]/.test(b)?a+' '+b:a+b}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+  function jpHtml(c){var a=esc(c.bubbleLine1||''),b=esc(c.bubbleLine2||'');
+    /* 한자 표기는 넣지 않음 */
+    return b&&!/^[。、！？!?]/.test(b)?a+' '+b:a+b}
+  var srcCache={};
+  function renderCard(){
+    var c=queue[idx]; $('prog').textContent=(idx+1)+' / '+queue.length;
+    var box=$('cardBox'); box.classList.toggle('noimg',!c.image); $('pimg').style.display=c.image?'flex':'none';
+    var I=$('pimgImg'); I.removeAttribute('src');
+    if(c.image){if(isIdbImageRef(c.image)){if(srcCache[c.image])I.src=srcCache[c.image];else resolveImageSrc(c.image).then(function(u){srcCache[c.image]=u;if(queue[idx]===c)I.src=u})}else I.src=c.image}
+    $('kr').textContent=c.koreanHint||'';
+    $('jp').innerHTML=jpHtml(c);
+    var alt=$('alt'); alt.textContent=c.altExpressions&&c.altExpressions.length?'('+c.altExpressions.join('、')+' 등도 가능)':''; alt.classList.toggle('has',!!alt.textContent);
+    var note=$('note'); note.textContent=c.teacherNote?'💡 '+c.teacherNote:''; note.classList.toggle('has',!!c.teacherNote);
+    $('bubble').classList.toggle('revealed',revealed);
+    fitLine($('kr'),revealed?26:46,16); if(revealed)fitLine($('jp'),50,20);
+    $('mainBtn').textContent=revealed?(idx+1<queue.length?'다음 ▶':'연습 끝내기 ▶'):'일본어 보기';
+    $('prevBtn').disabled=idx===0;
+    var canSay=!!c.audio||(cfg.tts&&'speechSynthesis' in window);
+    $('sayBtn').style.display=canSay?'':'none'; $('sayBtn').disabled=!revealed;
+  }
+  /* 한 줄에 다 들어가도록 글자 크기를 줄임 (최소 크기까지) */
+  function fitLine(el,max,min){
+    el.style.fontSize=max+'px';
+    var w=$('bubble').clientWidth-44;
+    for(var f=max;f>min&&el.scrollWidth>w;f-=2)el.style.fontSize=(f-2)+'px';
+  }
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(queue.length&&$('scrPlay').classList.contains('on'))renderCard()});
+  function next(){
+    stopSpeak();
+    if(!revealed){revealed=true;renderCard();return}
+    if(idx+1<queue.length){idx++;revealed=false;renderCard()}
+    else{$('doneMsg').textContent='고른 표현 '+queue.length+'개를 모두 연습했어요.';show('scrDone')}
+  }
+  $('mainBtn').onclick=next;
+  $('prevBtn').onclick=function(){stopSpeak();if(idx>0){idx--;revealed=false;renderCard()}};
+  $('sayBtn').onclick=function(){
+    if(!revealed)return; stopSpeak();
+    var card=queue[idx];
+    if(card.audio){                                      /* 선생님이 넣은 소리 파일이 있으면 그것을 재생 */
+      resolveImageSrc(card.audio).then(function(src){if(!src)return;player=new Audio(src);player.play().catch(function(){})});
+      return;
+    }
+    var u=new SpeechSynthesisUtterance(jpText(queue[idx]).replace(/\s+/g,'')); u.lang='ja-JP'; u.rate=.85;
+    var v=jaVoice(); if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  };
+  /* 일본어 목소리 고르기: 더 자연스러운 Google 목소리 → Microsoft(Nanami/Haruka 등) → 아무 일본어 목소리 */
+  function jaVoice(){
+    var vs=speechSynthesis.getVoices().filter(function(x){return /^ja/i.test(x.lang)});
+    return vs.filter(function(x){return /google/i.test(x.name)})[0]||vs.filter(function(x){return /nanami|haruka|ayumi/i.test(x.name)})[0]||vs[0]||null;
+  }
+  if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}
+  var player=null;
+  function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}if(player){player.pause();player=null}}
+  addEventListener('keydown',function(e){
+    if(!$('scrPlay').classList.contains('on'))return;
+    if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();next()}
+    if(e.key==='ArrowLeft'){$('prevBtn').click()}
+  });
+  $('againBtn').onclick=function(){begin('shuffle')};
+  $('toSetBtn').onclick=function(){location.href='pick.html'};
+
+  /* ── 인사 표현 추가 ── */
+  var NEW='__new__';
+  function openAdd(){
+    var sel=$('mCat'); sel.innerHTML='';
+    cats.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
+    var o=document.createElement('option');o.value=NEW;o.textContent='+ 새 분류 만들기';sel.appendChild(o);
+    if(cfg.cats.length)sel.value=cfg.cats[cfg.cats.length-1];
+    $('mNewRow').style.display='none'; $('mCatOnly').style.display='none'; $('mNewCat').value=''; $('mKr').value=''; $('mJp').value=''; $('mErr').textContent=''; $('mList').innerHTML='';
+    $('addModal').classList.add('on'); $('mKr').focus();
+  }
+  $('mCat').onchange=function(){var nw=this.value===NEW;$('mNewRow').style.display=nw?'flex':'none';$('mCatOnly').style.display=nw?'':'none';if(nw)$('mNewCat').focus()};
+  /* 분류 이름만 만들고, 표현은 표현 카드 관리에서 직접 넣기 */
+  $('mCatOnly').onclick=function(){
+    var err=$('mErr'), name=$('mNewCat').value.trim();
+    if(!name){err.textContent='새 분류 이름을 적어 주세요.';$('mNewCat').focus();return}
+    if(cats.indexOf(name)<0){customCats.push({id:'custom-'+Date.now(),name:name});
+      if(!trySetLocalStorage('jpn_category_overrides_v1',JSON.stringify(customCats)))return}
+    if(cfg.cats.indexOf(name)<0){cfg.cats.push(name);save()}
+    location.href='pick.html';
+  };
+  function addOne(){
+    var err=$('mErr'); err.textContent='';
+    var cat=$('mCat').value;
+    if(cat===NEW){
+      cat=$('mNewCat').value.trim();
+      if(!cat){err.textContent='새 분류 이름을 적어 주세요.';$('mNewCat').focus();return}
+      if(cats.indexOf(cat)<0){customCats.push({id:'custom-'+Date.now(),name:cat});
+        if(!trySetLocalStorage('jpn_category_overrides_v1',JSON.stringify(customCats)))return}
+    }
+    var k=$('mKr').value.trim(), j=$('mJp').value.trim();
+    if(!k){err.textContent='한국어 문장을 적어 주세요.';$('mKr').focus();return}
+    if(!j){err.textContent='일본어 문장을 적어 주세요.';$('mJp').focus();return}
+    var id=Math.min(0,...ov.added.map(function(c){return c.id}))-1;
+    ov.added.push({id:id,category:cat,subtype:null,koreanHint:k,bubbleLine1:j,bubbleLine1Kanji:null,bubbleLine2:'',image:''});
+    if(!trySetLocalStorage('jpn_card_overrides_v1',JSON.stringify(ov)))return;
+    reload();
+    if(cfg.cats.indexOf(cat)<0){cfg.cats.push(cat);cfg.cats.sort(function(a,b){return cats.indexOf(a)-cats.indexOf(b)});save()}
+    /* 계속 넣을 수 있게: 분류는 방금 그 분류로 두고 문장 칸만 비움 */
+    var sel=$('mCat'); if(![].some.call(sel.options,function(o){return o.value===cat})){var o=document.createElement('option');o.value=cat;o.textContent=cat;sel.insertBefore(o,sel.lastChild)}
+    sel.value=cat; $('mNewRow').style.display='none'; $('mCatOnly').style.display='none';
+    var li=document.createElement('div'); li.textContent='✓ '+cat.replace(/\s표현$/,'')+' — '+k+' / '+j; $('mList').appendChild(li); $('mList').scrollTop=9999;
+    $('mKr').value=''; $('mJp').value=''; $('mKr').focus();
+    renderSetup();
+  }
+  $('mAdd').onclick=addOne;
+  $('mKr').onkeydown=function(e){if(e.key==='Enter')$('mJp').focus()};
+  $('mJp').onkeydown=function(e){if(e.key==='Enter')addOne()};
+  $('mClose').onclick=function(){$('addModal').classList.remove('on');renderSetup()};
+
+  /* 연습 설정은 인사 표현 넣기 화면(pick.html)에서 함 → 들어오면 바로 연습 시작 */
+  var qc=location.search.match(/[?&]cat=([^&]+)/), only=qc?qc[1].split('|').map(decodeURIComponent):null;
+  cfg.cats=cats.filter(function(c){return cardsOf(c).length&&(!only||only.indexOf(c)>=0)});
+  if(!cfg.cats.length){location.replace('pick.html');return}
+  begin(cfg.order);
+})();
+</script>
+</body>
+</html>

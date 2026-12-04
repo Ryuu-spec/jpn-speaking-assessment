@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수행평가 - 학생 화면</title>
+<link href="https://fonts.googleapis.com/css2?family=Jeju+Gothic&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #c8d9db;
+    font-family: 'Jeju Gothic', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  /* ─── 전체를 감싸는 큰 패널(헤더+카드 영역을 하나의 검은 테두리 카드로) ─── */
+  .assessment-panel {
+    background: #fff;
+    border: 4px solid #111;
+    border-radius: 28px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    overflow: hidden;
+    width: 100%;
+    max-width: 1400px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── 하단 다시 뽑기 버튼(패널 바깥, 원본 디자인의 "Click here" 버튼) ─── */
+  .reroll-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #e3e9ea;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-family: 'Jeju Gothic', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #333;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .reroll-btn:hover { background: #d5dde0; }
+  .reroll-btn:active { transform: scale(0.97); }
+
+  /* ─── Header ─── */
+  .header {
+    background: #000;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    background: #3d3d3d;
+    color: #fff;
+    font-size: 1.85rem;
+    font-weight: 700;
+    padding: 13px 44px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ─── Timer widget ─── */
+  .timer-widget {
+    position: absolute;
+    right: 24px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px 12px 8px 18px;
+    display: flex;
+    flex-direction: row;   /* [timer one line] 시간과 버튼을 가로 한 줄로 */
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.28);
+  }
+
+  .timer-display {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #7b5ea7;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .timer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: #3d3d3d;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: 'Jeju Gothic', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .timer-btn:hover { background: #222; }
+  .timer-btn:active { transform: scale(0.94); }
+
+  .timer-reset-btn {
+    padding: 4px 6px;
+    border-radius: 50%;
+  }
+
+  /* 타이머: 멈춤/계속 버튼은 쓰지 않음 (Click Here로 시작, ↻로 다시 시작) */
+  #timerPauseBtn{display:none!important}
+
+  /* [one line] 말풍선 글자는 한 줄로 — 길면 글자 크기를 줄여서 맞춤 */
+  .kr-hint-text{white-space:nowrap!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+
+  /* [no-img] 그림이 아직 없는 카드: 말풍선만 가운데 크게 */
+  .card-mint-frame.no-img{justify-content:center}
+  .card-mint-frame.no-img .card-image-area{display:none}
+  .card-mint-frame.no-img .kr-hint{min-height:46%}
+  .card-mint-frame.no-img .kr-hint::before,.card-mint-frame.no-img .kr-hint::after{display:none}
+  .card-mint-frame.no-img .kr-hint-text{font-size:2rem}
+
+  /* [simple] 설정으로 돌아가기 + 카운트다운 종료 표시 */
+  .back-link{position:absolute;left:24px;background:#2b2b2b;color:#ddd;border-radius:999px;padding:9px 18px;
+    font-size:0.95rem;text-decoration:none;font-weight:700}
+  .back-link:hover{background:#3a3a3a;color:#fff}
+  .timer-display.expired{color:#e0362c;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  /* ─── Main ─── */
+  .main {
+    flex: 1;
+    padding: 32px 32px 28px;
+    min-height: 0;
+    background: #fff;
+  }
+
+  .cards-container {
+    display: flex;
+    gap: 26px;
+    height: 100%;
+  }
+
+  /* ─── Card slot ─── */
+  .card-slot {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  /* 카드(각 인사 표현) 전체 — 흰 배경 + 검은 테두리, 말풍선/이미지 + 카테고리 라벨/체크 버튼까지 모두 안쪽에 포함.
+     height:100%로 슬롯 전체 높이를 채우고, 그 안에서 정사각형 이미지 프레임이 남는 세로 공간에 맞춰 스스로 크기를 정함
+     (가로/세로 중 더 좁은 쪽에 맞춰 정사각형을 유지) — 화면이 넓고 낮아도 헤더/버튼 영역을 침범하지 않음 */
+  .card-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border: 3px solid #111;
+    border-radius: 22px;
+    padding: 26px 16px 22px;
+    box-sizing: border-box;
+  }
+
+  /* 민트 배경 + 검은 테두리 프레임 — 정사각형(1:1) 유지.
+     CSS의 aspect-ratio+flex만으로는 "가로/세로 중 더 좁은 쪽에 맞추기"가 브라우저에 따라 깨질 수 있어(화면이 낮고 넓을 때는 되지만,
+     반대로 넓고 낮은 비율에선 세로로 길어짐), 실제 정사각형 픽셀 크기는 JS(sizeMintFrames)가 계산해서 인라인으로 지정함.
+     여기서는 JS가 크기를 넣기 전까지의 기본값 + flex-shrink:0(계산된 크기를 flex가 다시 찌그러뜨리지 않도록)만 정의 */
+  .card-mint-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+    width: 90%;
+    aspect-ratio: 1 / 1;
+    background: #bdd0d2;
+    border: 3px solid #111;
+    border-radius: 16px;
+    box-shadow: 0 6px 0 #111;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  /* 한국어 힌트 말풍선 (흰 배경 + 카드별 색 테두리 + 카드별 색 그림자 + 아래쪽 꼬리) — 정사각형 프레임 상단에 위치하고,
+     이미지는 이 말풍선 아래 남는 공간에 들어감(서로 겹치지 않음). 꼬리만 이미지 위쪽에 살짝 닿음 */
+  .kr-hint {
+    position: relative;
+    flex-shrink: 0;
+    width: 92%;
+    min-height: 78px;
+    background: #ffffff;
+    border: 2px solid var(--card-color, #e91e63);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    text-align: center;
+    z-index: 2;
+    box-shadow: 0 4px 14px var(--card-shadow, rgba(233,30,99,0.32));
+  }
+  .kr-hint-text {
+    font-family: 'Jeju Gothic', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--card-color, #e91e63);
+    text-align: center;
+    line-height: 1.35;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .kr-hint::before {
+    content: '';
+    position: absolute;
+    bottom: -14px; left: 50%; transform: translateX(-50%);
+    border-style: solid;
+    border-width: 14px 11px 0 11px;
+    border-color: var(--card-color, #e91e63) transparent transparent transparent;
+  }
+  .kr-hint::after {
+    content: '';
+    position: absolute;
+    bottom: -11px; left: 50%; transform: translateX(-50%);
+    border-style: solid;
+    border-width: 11px 9px 0 9px;
+    border-color: #ffffff transparent transparent transparent;
+  }
+  /* 말풍선 박스는 항상 중앙 유지, 꼬리(tail) 방향만 화자 쪽으로 틀어줌(교사 셋팅 practice-bubble과 동일한 방식) */
+  .kr-hint.tail-left::before, .kr-hint.tail-left::after { left: 25%; }
+  .kr-hint.tail-right::before, .kr-hint.tail-right::after { left: 75%; }
+
+  /* 말풍선 아래 이미지 영역 — 말풍선이 차지한 높이를 제외한 나머지 공간을 차지함 */
+  .card-image-area {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    padding: 14px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* object-fit: contain — 원본 이미지가 박스 비율과 달라도 잘리지 않고 전체가 다 보이도록 함(남는 공간은 민트 배경이 보임) */
+  .card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+  }
+
+  /* ─── Card bottom ─── */
+  .card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .card-category {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  /* 이 슬롯 카드만 다시 뽑는 버튼(화살표 아이콘) — 체크 표시가 아님 */
+  .slot-reroll-btn {
+    width: 50px;
+    height: 50px;
+    background: #111;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .slot-reroll-btn:hover { background: #333; transform: scale(1.08); }
+  .slot-reroll-btn:active { transform: scale(0.94); }
+</style>
+</head>
+<body>
+
+<div class="assessment-panel">
+  <header class="header">
+    <a class="back-link" href="simple.html">← 설정으로</a>
+    <h1 class="header-title" id="assessmentTitle">기본 인사 표현 말하기</h1>
+    <div class="timer-widget" id="timerWidget">
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-controls">
+        <button class="timer-btn" id="timerPauseBtn" onclick="toggleTimerPause()" title="타이머 멈춤/계속">
+          <svg id="pauseIcon" width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><rect x="1" y="0" width="3" height="10"/><rect x="6" y="0" width="3" height="10"/></svg>
+          <svg id="playIcon" width="9" height="9" viewBox="0 0 10 10" fill="currentColor" style="display:none;"><polygon points="1,0 10,5 1,10"/></svg>
+          <span id="pauseBtnLabel">멈춤</span>
+        </button>
+        <button class="timer-btn timer-reset-btn" id="timerResetBtn" onclick="resetTimer()" title="타이머 다시 시작하기">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"/>
+            <path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"/>
+            <path d="M3 21v-5h5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="cards-container" id="cardsContainer"></div>
+  </main>
+</div>
+
+<button class="reroll-btn" id="rerollBtn" onclick="renderCards(); startTimer();" title="카드를 다시 뽑습니다">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12a9 9 0 0 1 15.5-6.36L21 8"/>
+    <path d="M21 3v5h-5"/>
+    <path d="M21 12a9 9 0 0 1-15.5 6.36L3 16"/>
+    <path d="M3 21v-5h5"/>
+  </svg>
+  <svg width="12" height="12" viewBox="0 0 10 10" fill="currentColor">
+    <polygon points="2,1 9,5 2,9"/>
+  </svg>
+  Click Here
+</button>
+
+<script src="data/expressions.js"></script>
+<script src="data/idb-images.js"></script>
+<script>
+  /* ─── Timer (simple 설정) ─── 설정에서 켠 경우만 보임. Click Here를 누를 때마다 제한 시간부터 다시 카운트다운 */
+  try { var BK = localStorage.getItem('jpn_simple_back'); if (BK) document.querySelector('.back-link').href = BK; } catch(e) {}
+  let TCFG; try { TCFG = JSON.parse(localStorage.getItem('jpn_simple_timer') || 'null'); } catch(e) {}
+  TCFG = TCFG || { use: false, total: 30 };
+  let timerSeconds = TCFG.total, timerInterval = null, timerRunning = false, timerStarted = false;
+  if (!TCFG.use) document.getElementById('timerWidget').style.display = 'none';
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = m + ':' + s;
+    el.classList.toggle('expired', timerStarted && timerSeconds === 0);
+  }
+
+  function updatePauseBtn() {
+    document.getElementById('pauseIcon').style.display = timerRunning ? '' : 'none';
+    document.getElementById('playIcon').style.display = timerRunning ? 'none' : '';
+    document.getElementById('pauseBtnLabel').textContent = timerRunning ? '멈춤' : '계속';
+  }
+
+  function tick() {
+    if (timerSeconds > 0) timerSeconds--;
+    if (timerSeconds === 0) { clearInterval(timerInterval); timerRunning = false; updatePauseBtn(); }
+    updateTimerDisplay();
+  }
+
+  /* Click Here: 처음부터 다시 카운트다운 */
+  function startTimer() {
+    if (!TCFG.use) return;
+    clearInterval(timerInterval);
+    timerSeconds = TCFG.total; timerStarted = true; timerRunning = true;
+    updatePauseBtn(); updateTimerDisplay();
+    timerInterval = setInterval(tick, 1000);
+  }
+
+  function toggleTimerPause() {
+    if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+    else if (timerStarted && timerSeconds > 0) { timerRunning = true; timerInterval = setInterval(tick, 1000); }
+    updatePauseBtn();
+  }
+
+  /* ↻ : 제한 시간부터 다시 시작 */
+  function resetTimer() { if (timerStarted) startTimer(); }
+
+  /* ─── Shuffle ─── */
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* ─── Slot config from setup screen (localStorage), or demo ─── */
+  let slotConfig;
+  try {
+    const saved = localStorage.getItem('jpn_slot_config');
+    slotConfig = saved ? JSON.parse(saved) : null;
+  } catch(e) { slotConfig = null; }
+
+  if (!slotConfig) {
+    /* Demo: pick from whatever categories exist in the data */
+    const cats = [...new Set(EXPRESSIONS.map(e => e.category))];
+    slotConfig = cats.slice(0, 3).map(cat => ({ label: cat, category: cat }));
+  }
+
+  /* ─── 슬롯에서 랜덤 카드 한 장 선택 ───
+     slot.cards(명시적 카드 객체 배열, setup.html "문항" 방식)가 있으면 그 안에서, 없으면 기존처럼
+     slot.category로 EXPRESSIONS 전체를 필터링해서 고른다(slot-setup.html 카테고리 방식과 데모 하위 호환 유지) */
+  /* avoidId: 바로 전에 나온 카드 — 고를 수 있는 카드가 2장 이상이면 같은 카드가 연달아 나오지 않게 함 */
+  function pickCard(slot, avoidId) {
+    const all = (slot.cards && slot.cards.length)
+      ? slot.cards
+      : EXPRESSIONS.filter(e => e.category === slot.category);
+    const pool = all.length > 1 ? all.filter(c => c.id !== avoidId) : all;
+    return pool.length ? shuffle(pool)[0] : null;
+  }
+  const lastPick = {};   /* 문항 번호 → 바로 전에 나온 카드 id */
+
+  /* ─── 카드별 색상 팔레트 — 슬롯 순서에 따라 순환 적용 (말풍선 글자색/테두리/그림자에 사용) ─── */
+  const CARD_COLORS = [
+    { color: '#7b5ea7', shadow: 'rgba(123,94,167,0.32)' },  // 보라
+    { color: '#2f7dc0', shadow: 'rgba(47,125,192,0.32)' },  // 파랑
+    { color: '#e0812f', shadow: 'rgba(224,129,47,0.32)' },  // 주황
+    { color: '#c94f7c', shadow: 'rgba(201,79,124,0.32)' },  // 핑크
+    { color: '#3fa093', shadow: 'rgba(63,160,147,0.32)' },  // 청록
+  ];
+
+  /* 말풍선 + 이미지(card-mint-frame)를 만들어 반환. colorInfo는 카드 위치별 고정 색상 */
+  function buildMintFrame(card, colorInfo) {
+    const mintFrame = document.createElement('div');
+    mintFrame.className = 'card-mint-frame' + (card.image ? '' : ' no-img');
+
+    const hint = document.createElement('div');
+    hint.className = 'kr-hint' + (card.bubblePosition ? ' tail-' + card.bubblePosition : '');
+    hint.style.setProperty('--card-color', colorInfo.color);
+    hint.style.setProperty('--card-shadow', colorInfo.shadow);
+
+    const hintText = document.createElement('p');
+    hintText.className = 'kr-hint-text';
+    hintText.textContent = card.koreanHint;
+    hint.appendChild(hintText);
+
+    const imgArea = document.createElement('div');
+    imgArea.className = 'card-image-area';
+
+    const img = document.createElement('img');
+    if (isIdbImageRef(card.image)) {
+      resolveImageSrc(card.image).then(src => { img.src = src; });
+    } else {
+      img.src = card.image;
+    }
+    img.alt = '';
+    img.className = 'card-img';
+    imgArea.appendChild(img);
+
+    mintFrame.appendChild(hint);
+    mintFrame.appendChild(imgArea);
+    return mintFrame;
+  }
+
+  /* ─── Render ─── */
+  function renderCards() {
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+
+    slotConfig.forEach((slot, index) => {
+      let card = pickCard(slot, lastPick[index]);
+      if (card) lastPick[index] = card.id;
+      const colorInfo = CARD_COLORS[index % CARD_COLORS.length];
+
+      const slotEl = document.createElement('div');
+      slotEl.className = 'card-slot';
+
+      /* 카드 전체(흰 배경 + 검은 테두리) — 말풍선/이미지 + 카테고리 라벨/재추첨 버튼을 모두 안쪽에 담음 */
+      const visual = document.createElement('div');
+      visual.className = 'card-visual';
+
+      /* 말풍선(한국어 힌트) + 이미지, 겹쳐 보이도록 card-mint-frame으로 묶음 (Japanese answer text is never rendered here) */
+      if (card) {
+        visual.appendChild(buildMintFrame(card, colorInfo));
+      }
+
+      /* Bottom row (이제 card-visual 안쪽, 큰 테두리 안에 위치) */
+      const bottom = document.createElement('div');
+      bottom.className = 'card-bottom';
+
+      const label = document.createElement('span');
+      label.className = 'card-category';
+      label.textContent = slot.label;
+
+      const btn = document.createElement('button');
+      btn.className = 'slot-reroll-btn';
+      btn.title = '이 카드만 다시 뽑기';
+      /* 화살표 아이콘 — 이 슬롯 카드만 다시 뽑는 역할 (체크 표시가 아님) */
+      btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+          stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12h16"/>
+        <path d="M13 5.5 20 12l-7 6.5"/>
+      </svg>`;
+      btn.addEventListener('click', () => {
+        card = pickCard(slot, card && card.id);
+        if (!card) return;
+        lastPick[index] = card.id;
+        const oldFrame = visual.querySelector('.card-mint-frame');
+        const newFrame = buildMintFrame(card, colorInfo);
+        if (oldFrame) {
+          visual.replaceChild(newFrame, oldFrame);
+        } else {
+          visual.insertBefore(newFrame, bottom);
+        }
+        sizeMintFrames();
+      });
+
+      bottom.appendChild(label);
+      bottom.appendChild(btn);
+
+      visual.appendChild(bottom);
+      slotEl.appendChild(visual);
+      container.appendChild(slotEl);
+    });
+
+    sizeMintFrames();
+  }
+
+  /* ─── 정사각형 이미지 프레임(.card-mint-frame) 실제 픽셀 크기 계산 ───
+     CSS만으로는 "가로/세로 중 더 좁은 쪽에 맞춰 정사각형 유지"가 화면 비율에 따라 깨지므로(넓고 낮은 화면에서 CSS aspect-ratio+flex
+     조합이 오히려 세로로 길어짐), 카드별로 실제 남는 가로/세로 공간을 측정해 정사각형 한 변 길이를 JS로 직접 지정한다.
+     가로 기준일 땐 카드 폭의 90%(원본처럼 좌우 여백), 세로 기준일 땐 남는 높이에 꽉 맞춤 */
+  function sizeMintFrames() {
+    document.querySelectorAll('.card-visual').forEach(visual => {
+      const frame = visual.querySelector('.card-mint-frame');
+      const bottom = visual.querySelector('.card-bottom');
+      if (!frame || !bottom) return;
+
+      const visualStyle = getComputedStyle(visual);
+      const paddingY = parseFloat(visualStyle.paddingTop) + parseFloat(visualStyle.paddingBottom);
+      const paddingX = parseFloat(visualStyle.paddingLeft) + parseFloat(visualStyle.paddingRight);
+      const gap = parseFloat(visualStyle.gap) || 0;
+
+      const availableWidth = visual.clientWidth - paddingX;
+      const availableHeight = visual.clientHeight - paddingY - gap - bottom.offsetHeight;
+
+      const size = Math.max(0, Math.min(availableWidth * 0.9, availableHeight));
+
+      frame.style.width = size + 'px';
+      frame.style.height = size + 'px';
+    });
+    fitHintLines();
+  }
+
+  /* 말풍선 한국어를 한 줄에 맞추기: 넘치면 글자를 조금씩 줄임 (최소 12px) */
+  function fitHintLines() {
+    document.querySelectorAll('.kr-hint-text').forEach(el => {
+      el.style.fontSize = '';
+      const box = el.parentElement;
+      const cs = getComputedStyle(box);
+      const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      let f = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > room && f > 12) { f -= 1; el.style.fontSize = f + 'px'; }
+    });
+  }
+
+  renderCards();
+  updatePauseBtn();
+  updateTimerDisplay();
+  window.addEventListener('resize', sizeMintFrames);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(sizeMintFrames);
+  }
+</script>
+</body>
+</html>
