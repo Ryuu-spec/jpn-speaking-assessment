@@ -71,7 +71,8 @@
   .card{background:#fff;border-radius:14px;border:2px solid #b8d4ee;padding:8px 16px;margin-bottom:8px;font-size:18px;display:flex;align-items:center;gap:10px;min-height:50px}
   .card .grow{flex:1}
   .card small{font-size:14px;color:#7a8a99;margin-left:6px}
-  .card.sub{margin-left:24px}
+  .card.sub{}
+  .card .lb{width:86px;flex-shrink:0}
   .seg{display:flex;gap:4px;background:#f1f6fb;border-radius:50px;padding:4px;flex:1}
   .seg input{display:none}
   .seg label{flex:1;text-align:center;padding:6px 8px;border-radius:50px;cursor:pointer;font-size:16px;color:#777}
@@ -120,7 +121,7 @@
           </div>
           <div class="scol r">
             <div class="slabel">⚙️ 출제 설정</div>
-            <div class="card"><span>시간 형식</span>
+            <div class="card"><span class="lb">시간 형식</span>
               <div class="seg">
                 <input type="radio" name="mode" id="m-ampm" value="ampm"><label for="m-ampm">오전/오후</label>
                 <input type="radio" name="mode" id="m-none" value="none"><label for="m-none">없음</label>
@@ -128,14 +129,14 @@
               </div></div>
             <div class="card"><span class="grow">불규칙 읽기 (시) <small>4시·7시·9시가 자주 나옴</small></span><label class="toggle"><input type="checkbox" id="irrH"><i></i></label></div>
             <div class="card"><span class="grow">분 포함</span><label class="toggle"><input type="checkbox" id="incMin"><i></i></label></div>
-            <div class="card sub" id="unitRow"><span>분 단위</span>
+            <div class="card sub" id="unitRow"><span class="lb">분 단위</span>
               <div class="seg">
                 <input type="radio" name="unit" id="u-10" value="10"><label for="u-10">10분</label>
                 <input type="radio" name="unit" id="u-5" value="5"><label for="u-5">5분</label>
                 <input type="radio" name="unit" id="u-1" value="1"><label for="u-1">1분</label>
               </div></div>
             <div class="card sub" id="irrMRow"><span class="grow">불규칙 읽기 (분) <small>1·3·4·6·8·10분이 자주 나옴</small></span><label class="toggle"><input type="checkbox" id="irrM"><i></i></label></div>
-            <div class="hint" style="margin-left:28px">불규칙 읽기 (분)은 1분 단위일 때만 쓸 수 있습니다.</div>
+            <div class="hint">불규칙 읽기 (분)은 1분 단위일 때만 쓸 수 있습니다.</div>
           </div>
           <div class="err" id="err"></div>
           <button class="start" id="startBtn">▶ 수행평가 시작</button>
