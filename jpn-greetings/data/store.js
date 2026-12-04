@@ -67,3 +67,12 @@ function fitStage(el) {
   }
   addEventListener('resize', fit); fit();
 }
+
+/* 상황별 표현 순서 (선생님이 ▲▼로 정함): localStorage 'jpn_order_v1' = { 상황이름: [id, id, ...] } */
+function storeOrder() { return loadJSON('jpn_order_v1', {}) || {}; }
+function storeSortByOrder(list, cat) {
+  var ord = storeOrder()[cat] || [];
+  return list.map(function (c, i) { var k = ord.indexOf(c.id); return { c: c, k: k < 0 ? 100000 + i : k }; })
+    .sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.c; });
+}
+function storeSaveOrder(cat, ids) { var o = storeOrder(); o[cat] = ids; return trySetLocalStorage('jpn_order_v1', JSON.stringify(o)); }

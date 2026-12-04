@@ -245,7 +245,10 @@
     cats=CATEGORIES.concat(customCats).map(function(c){return c.name});
   }
   reload();
-  function cardsOf(n){return ALL.filter(function(c){return c.category===n})}
+  /* 인사 표현 화면에서 ▲▼로 정한 순서대로 */
+  function cardsOf(n){var ord=(loadJSON('jpn_order_v1',{})||{})[n]||[];
+    return ALL.filter(function(c){return c.category===n}).map(function(c,i){var k=ord.indexOf(c.id);return{c:c,k:k<0?100000+i:k}})
+      .sort(function(a,b){return a.k-b.k}).map(function(x){return x.c})}
 
   var KEY='jpn_practice_cfg';
   var cfg=Object.assign({cats:[],order:'seq',tts:true},loadJSON(KEY,{})||{});
