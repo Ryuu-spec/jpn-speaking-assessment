@@ -159,7 +159,7 @@
     stage.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')'}
   addEventListener('resize',fit);fit();
 
-  var DEF={fam:['할아버지','할머니','아빠','엄마','언니','오빠','남동생','여동생'],other:'たなか',useTimer:false,tMin:1,tSec:0};
+  var DEF={fam:['할아버지','할머니','아빠','엄마','언니','오빠','남동생','여동생'],other:'たなか',useTimer:true,tMin:1,tSec:0};
   var cfg=JSON.parse(JSON.stringify(DEF));
   try{var sv=JSON.parse(localStorage.getItem('familyCfg')||'null');if(sv)for(var k in DEF)if(sv[k]!==undefined)cfg[k]=sv[k]}catch(e){}
   function save(){try{localStorage.setItem('familyCfg',JSON.stringify(cfg))}catch(e){}}
